@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+build/
+dist/
+.eggs/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Downloaded datasets and generated data (never commit raw patient summaries)
+data/
+datasets/
+artifacts/
+outputs/
+models/
+*.jsonl
+*.parquet
+*.feather
+*.pkl
+*.pickle
+*.joblib
+*.faiss
+*.index
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
