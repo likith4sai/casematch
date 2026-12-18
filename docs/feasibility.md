@@ -1,0 +1,40 @@
+# Feasibility gates
+
+Targets below are proposed engineering criteria, not achieved measurements. For each test record date, environment, tool/model revision, exact commands, measured output, sample size, PASS/FAIL/BLOCKED, artifacts and limitations. Do not add patient-identifying data to evidence logs.
+
+| Gate | Current status | Evidence required |
+|---|---|---|
+| F0 local toolchain | User supplied Node 24.16, npm 12.0.1, Python 3.12.10, Git 2.53; new repo verification pending | Run dependency-free check and record output. |
+| F1 acquisition | Preliminary candidate parsing reported in discussion; not release-approved | 100 unique reviewed eligible cases, license/attribution/source manifest, failure and duplicate handling. |
+| F2 notebook persistence | Unverified | Fresh-session restore and resume proof (see below). |
+| F3 browser inference | Preliminary Node inference reported; browser unverified | Real browser model load, query output, timing, asset audit and parity. |
+| F4 generation | Preliminary citation errors reported; unverified robust provider | Account-tier eligibility and citation/grounding tests. |
+| F5 deployment | Official free plan documented; account and actual deploy unverified | Public HTTPS test on free plan, no card/payment features, quota fallback. Deferred until local product is ready. |
+
+## F1: 100 reviewed case reports
+Use NCBI-supported retrieval APIs, not page scraping. Retain license evidence and exact source IDs; confirm individual records have suitable permissions and clinical case content. Exclude ambiguous licenses and identifiable material. Save source SHA-256 and extracted-record manifest. Check duplicates, multi-case ambiguity, empty data, parsing failures and retry behavior. Pass only when 100 reviewed eligible cases have traceable sources. Scale to 500 development cases and aim for 1,000 release cases without relaxing eligibility. Source: https://pmc.ncbi.nlm.nih.gov/tools/openftlist/
+
+## F2: checkpoint recovery
+1. Run a small synthetic batch in a hosted notebook; verify GPU availability separately for actual ML.
+2. Write deterministic payload and completed-ID state to a checkpoint directory; generate manifest outside it using `verify_artifacts.py snapshot`.
+3. Persist the payload AND manifest using a private versioned Kaggle dataset or notebook output with output saving enabled; independently back up to a durable permitted location. Verify the persisted output list and version; do not assume Quick Save alone saves files.
+4. End the notebook session. Open a clean session; restore the persisted version.
+5. Run `verify_artifacts.py verify`, verify record IDs, restore progress and resume only unfinished IDs. Compare final synthetic output with uninterrupted execution.
+6. Repeat the local corruption test by editing one byte in a copied payload; verification must fail.
+Pass only when real fresh-session restore and resume succeed; local checksum testing is not F2 completion. See https://www.kaggle.com/docs/notebooks and https://www.kaggle.com/product-feedback/275813
+
+## F3: browser inference and parity
+Use a small reproducible test harness before full UI. Pin the compatible Transformers.js and ONNX model revision, tokenizer, pooling, normalization, WASM assets; load using a Web Worker on Chrome/Edge Windows target. Measure cold download/init, warm query latency (at least 30 runs, p50/p95), memory/observations, and errors; simulate disabled model fetch. Record browser and hardware. Compare finite normalized vectors and top-10 rankings against the offline encoder for at least 20 fixed queries on an identical passage matrix; report score/rank disagreements. Require compatible dimensions and IDs and investigate substantive ranking changes. Initial warm query P95 target <2s. Verify all required deployment files with `verify_artifacts.py assets` (25 MiB/file, 20,000 files); demonstrate cold load and keyword fallback without external LLM. If a model/WASM exceeds limit, investigate smaller compatible model or explicitly documented alternative; do not bypass free constraints. Sources: https://huggingface.co/docs/transformers.js/en/custom_usage and https://developers.cloudflare.com/changelog/post/2025-09-02-increased-static-asset-limits/
+
+## F4: RAG
+First use deterministic mock responses for schema checks, unknown citations, unsupported questions, malicious evidence instructions, timeout and quota fallback. Then verify GPT-OSS 20B or alternative is free-eligible on user's account before real requests. Use bounded synthetic/public case input and canonical passages. Assess at least 40 scenarios for final release, including insufficient evidence and adversarial inputs. Require all displayed IDs resolve to allowed sources, target at least 90% supported claims on documented review set and explicit abstention if unsupported. Human evidence review is required; identifier validity alone is not grounding. Never report clinical accuracy. Real model availability and costs: https://developers.cloudflare.com/workers-ai/platform/pricing/
+
+## F5: zero-cost deployment (later, explicit authorization)
+Verify account stays on Free, no billing details required for selected features, no paid activation. Confirm model and static files pass limits. Deploy static frontend and API to same origin. Test in a fresh browser and another network; ensure search still works if API quota is hit, no client credentials, known errors handled. Document rollback and quota behavior. Test production RAG with permitted input. Do not claim continuous availability or deployment until verified.
+
+## Execution record
+2026-12-18: Plan written; no live browser, Kaggle, generation, account or deployment test in this foundation delivery. Earlier preliminary discussions are not treated as release evidence. Add actual observations as each gate runs.
+
+Foundation-local evidence (Linux workspace): Node 24.24.0, npm 11.21.3, Python 3.12.16, Git 2.56.1. Offline npm lock/install succeeded (no external dependencies); nine Python unittest cases passed. CLI synthetic copy verified, altered copy rejected with nonzero status. This does not verify a Kaggle restore, Windows integration, real model assets, or provider eligibility. npm emitted an environment-config warning about http-proxy; no blocking error.
+
+2026-12-18: Windows F0 passed. Node 24.16.0, npm 12.0.1, Python 3.12.10, Git 2.53.0. npm ci succeeded and all 9 foundation tests passed.
