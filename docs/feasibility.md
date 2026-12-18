@@ -38,3 +38,5 @@ Verify account stays on Free, no billing details required for selected features,
 Foundation-local evidence (Linux workspace): Node 24.24.0, npm 11.21.3, Python 3.12.16, Git 2.56.1. Offline npm lock/install succeeded (no external dependencies); nine Python unittest cases passed. CLI synthetic copy verified, altered copy rejected with nonzero status. This does not verify a Kaggle restore, Windows integration, real model assets, or provider eligibility. npm emitted an environment-config warning about http-proxy; no blocking error.
 
 2026-12-18: Windows F0 passed. Node 24.16.0, npm 12.0.1, Python 3.12.10, Git 2.53.0. npm ci succeeded and all 9 foundation tests passed.
+
+2026-12-18: F2 synthetic Kaggle checkpoint recovery PASSED. Restored saved notebook output, verified archive and payload SHA-256 hashes, resumed IDs 6-10 without duplicate processing, matched uninterrupted execution, and saved the verified final checkpoint. This validates batch recovery, not actual model training recovery.
