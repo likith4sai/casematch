@@ -40,3 +40,5 @@ Foundation-local evidence (Linux workspace): Node 24.24.0, npm 11.21.3, Python 3
 2026-12-18: Windows F0 passed. Node 24.16.0, npm 12.0.1, Python 3.12.10, Git 2.53.0. npm ci succeeded and all 9 foundation tests passed.
 
 2026-12-18: F2 synthetic Kaggle checkpoint recovery PASSED. Restored saved notebook output, verified archive and payload SHA-256 hashes, resumed IDs 6-10 without duplicate processing, matched uninterrupted execution, and saved the verified final checkpoint. This validates batch recovery, not actual model training recovery.
+
+2026-12-18: F1A live PMC acquisition pilot PASSED. Windows 33/33 tests and Kaggle 24/24 tests passed. Retrieved 20 unique articles, identified 19 automated candidates and rejected 1. All four checkpoint archives passed integrity verification. Manual approvals remain 0; F1 is not complete.
