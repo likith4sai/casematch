@@ -97,3 +97,27 @@ b91bb9097be113c065446696428e2ac6f0984e7ab5a0fd1a121ceedc1e7ce519
 
 
 2026-12-19: F1D-2 versioned clinical case extractor v0.4.0 Windows verification PASSED. Downloaded archive SHA-256 verified. All 122 automated tests passed in 42.306 seconds using Node 24.16.0 and Python 3.12.10. Includes 87 regression tests and 35 new extractor tests. Previous acquisition source fingerprints unchanged. Real clinical extraction and release approval remain pending.
+
+## 2026-12-19 - F1D-2 and F1D-3 Verification
+
+- Windows: 122/122 automated tests passed in 42.306 seconds.
+- Kaggle: 122/122 automated tests passed in 11.664 seconds.
+- Combined source integrity verified.
+- Versioned clinical extractor: v0.4.0.
+- Restored original live acquisition checkpoint successfully.
+- Processed the exact frozen ten-article cohort using two bounded extraction requests.
+- All ten canonical article fingerprints matched the trusted acquisition ledger.
+- Results: 5 structured candidates, 1 multiple-case hold, 1 unstructured case hold, and 3 non-English exclusions.
+- Extracted 16 paragraphs containing 13378 characters in memory.
+- Zero duplicate article processing.
+- No clinical narratives persisted in extraction checkpoints.
+- Release-approved cases: 0.
+- Both downloaded extraction checkpoints independently verified.
+- First extraction report preserved byte-for-byte in the final checkpoint.
+- Parent digest, article order, source version, paragraph provenance and metadata integrity verified.
+- Actual narrative completeness, privacy review and release eligibility remain pending.
+- Controlled checkpoint restoration verified; complete Kaggle VM loss during live requests remains untested.
+
+Final extraction checkpoint SHA-256:
+edc08784acf2d2e5cd696dd5b8a9ce72ce495ac57649725a2427a4037b124523
+

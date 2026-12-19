@@ -99,8 +99,8 @@ network request or raw source narrative processed in this authoring step.
 - [x] 122 author-offline tests passing, including audit-shape synthetic tests.
 - [x] Actual four prior acquisition archives remain restorable.
 - [x] Owner Windows regression; inspect and commit additions.
-- [ ] Existing private Kaggle notebook overlay/source and regression checks.
-- [ ] Bounded real extraction of the frozen 10-article cohort; trusted source
+- [x] Existing private Kaggle notebook overlay/source and regression checks.
+- [x] Bounded real extraction of the frozen 10-article cohort; trusted source
       hashes, real disposition counts, metadata-only evidence persisted and
       restored, old acquisition state unchanged.
 - [ ] Verify patient separation, completeness, article-level and individual
