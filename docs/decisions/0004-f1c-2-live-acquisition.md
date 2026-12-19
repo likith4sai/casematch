@@ -111,10 +111,10 @@ d40c589d78629ab56211ee0f31b420a086a8ce21fb686332ca97c1476e31354f
 - [x] Offline implementation and tests; prior fingerprint unchanged.
 - [x] Historical bridge and isolated mock checkpoint/resume.
 - [x] Owner Windows regression and commit.
-- [ ] Existing Kaggle notebook: overlay only new code, verify fingerprints/tests.
-- [ ] One live ESearch: freeze at most 10 NEW IDs (2024 pilot).
-- [ ] One live EFetch <=5 IDs; confirm raw response format, identity and dispositions.
-- [ ] Persist checkpoint; recover from durable input and process next <=5.
+- [x] Existing Kaggle notebook: overlay only new code, verify fingerprints/tests.
+- [x] One live ESearch: freeze at most 10 NEW IDs (2024 pilot).
+- [x] One live EFetch <=5 IDs; confirm raw response format, identity and dispositions.
+- [x] Persist checkpoint; recover from durable input and process next <=5.
 - [ ] Verify actual response/format, rate/cooldown behavior, article source
       review, and exact-payload release gate before expanding.
 - [ ] F1: 100 unique human-reviewed eligible cases; no approvals yet.

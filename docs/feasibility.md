@@ -48,3 +48,25 @@ Foundation-local evidence (Linux workspace): Node 24.24.0, npm 11.21.3, Python 3
 2026-12-19: F1C-1 offline acquisition and checkpoint recovery PASSED. All 58 tests passed on Windows and Kaggle. Imported and restored 20 historical records with unchanged review decisions. Restored a synthetic checkpoint from mounted backups, resumed IDs 6-10, verified 10 unique records and 10 acquisition attempts with zero duplicate processing. Final checkpoint SHA-256: 619c7b7e866cc93c4a6a59cc781f6812f5d8ec5198dd80106ad010f9d72a03f7. Final archive, parent digest, SQLite state and independent restoration verified. Fresh Kaggle VM termination was not independently established; real workload interruption recovery remains pending. Zero release-approved clinical cases.
 
 2026-12-19: F1C-2 Windows verification PASSED. All 87 automated tests passed in 6.444 seconds using Node 24.16.0 and Python 3.12.10. Includes 29 new hardened acquisition tests covering transport, parsing, retry budgets, frozen cohorts, checkpoint restoration and network access controls. Live NCBI acquisition and Kaggle verification remain pending.
+
+## 2026-12-19 - F1C-2 Live Acquisition Verification
+
+- Windows: 87/87 automated tests passed in 6.444 seconds.
+- Kaggle: 87/87 automated tests passed in 10.652 seconds.
+- Live run ID: ade1dba6c7f54951ac60653e40dc9872.
+- Preserved all 20 historical article records and review decisions.
+- One successful ESearch request reported 13953 hits, returned 30 IDs, and froze 10 unique new PMCIDs.
+- Two successful EFetch batches processed five articles each.
+- Restored the first batch checkpoint into a separate database and continued with only unfinished articles.
+- Independently verified all four archives, parent digests, prior request history, historical records, frozen cohort, and per-article attempt counts.
+- Exactly one recorded attempt per new article; zero duplicate processing and zero pending records.
+- Results: 4 preliminary candidates, 3 exclusions for unrecognized nonempty case sections, and 3 exclusions for unsupported or ambiguous licenses.
+- Live acquisition screening yield: 40% from a convenience sample of 10 articles; not model accuracy.
+- Release-approved cases: 0.
+- Controlled real-workload checkpoint continuation PASSED.
+- Fresh Kaggle VM termination, live interruption during HTTP requests, and server-side retry behavior remain unverified. Failure handling has offline test coverage.
+- Corpus extraction, individual article eligibility review, retrieval performance, and deployment remain pending.
+
+Final checkpoint SHA-256:
+c9d0bf9ff5e614e66f79f770c9176ab1e0f1217487d1f19ed6a5de2e6654a6c7
+
