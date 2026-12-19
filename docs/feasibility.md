@@ -70,3 +70,28 @@ Foundation-local evidence (Linux workspace): Node 24.24.0, npm 11.21.3, Python 3
 Final checkpoint SHA-256:
 c9d0bf9ff5e614e66f79f770c9176ab1e0f1217487d1f19ed6a5de2e6654a6c7
 
+
+## 2026-12-19 - F1D-1 Clinical XML Structure Audit
+
+- Both diagnostic batches succeeded, covering all 10 frozen articles.
+- Independently verified audit identifiers and screening decisions against live-003.zip.
+- All 10 diagnostic records reported matching XML fingerprints.
+- Raw XML was not uploaded for independent fingerprint recomputation.
+- Seven articles were English-language and three were Chinese-language.
+- Two missed structured sections were identified: Observation and Methods and case presentation.
+- One excluded letter contained an untitled opening-section.
+- One preliminary candidate contained five distinct patient cases.
+- Three license exclusions contained CC BY 3.0 statements, outside the current CC BY 4.0/CC0 whitelist.
+- Proposed V1 scope: English, single-patient case reports, individually verified CC BY 4.0 or CC0 permissions.
+- Preserve the original acquisition source and checkpoint fingerprints.
+- Introduce a separate versioned clinical case extraction module.
+- Release-approved cases remain zero.
+
+Audit artifact SHA-256:
+
+audit-01.json:
+749ab458231fb93c7fd0327a57659e8e220909abd25bd89f791ec4f67cd07981
+
+audit-02.json:
+b91bb9097be113c065446696428e2ac6f0984e7ab5a0fd1a121ceedc1e7ce519
+
