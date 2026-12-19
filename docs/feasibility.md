@@ -121,3 +121,5 @@ b91bb9097be113c065446696428e2ac6f0984e7ab5a0fd1a121ceedc1e7ce519
 Final extraction checkpoint SHA-256:
 edc08784acf2d2e5cd696dd5b8a9ce72ce495ac57649725a2427a4037b124523
 
+
+2026-12-19: F1E eligibility and private corpus builder v0.5.0 Windows verification PASSED. Downloaded archive SHA-256 verified. All 153 automated tests passed in 12.733 seconds using Node 24.16.0 and Python 3.12.10. Previous 122 regression tests and 31 new eligibility tests passed. Actual human-reviewed corpus preparation remains pending.
