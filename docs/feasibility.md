@@ -95,3 +95,5 @@ audit-01.json:
 audit-02.json:
 b91bb9097be113c065446696428e2ac6f0984e7ab5a0fd1a121ceedc1e7ce519
 
+
+2026-12-19: F1D-2 versioned clinical case extractor v0.4.0 Windows verification PASSED. Downloaded archive SHA-256 verified. All 122 automated tests passed in 42.306 seconds using Node 24.16.0 and Python 3.12.10. Includes 87 regression tests and 35 new extractor tests. Previous acquisition source fingerprints unchanged. Real clinical extraction and release approval remain pending.
