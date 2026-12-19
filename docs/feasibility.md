@@ -42,3 +42,5 @@ Foundation-local evidence (Linux workspace): Node 24.24.0, npm 11.21.3, Python 3
 2026-12-18: F2 synthetic Kaggle checkpoint recovery PASSED. Restored saved notebook output, verified archive and payload SHA-256 hashes, resumed IDs 6-10 without duplicate processing, matched uninterrupted execution, and saved the verified final checkpoint. This validates batch recovery, not actual model training recovery.
 
 2026-12-18: F1A live PMC acquisition pilot PASSED. Windows 33/33 tests and Kaggle 24/24 tests passed. Retrieved 20 unique articles, identified 19 automated candidates and rejected 1. All four checkpoint archives passed integrity verification. Manual approvals remain 0; F1 is not complete.
+
+2026-12-19: F1C-1 Windows verification PASSED. Node 24.16.0, Python 3.12.10, all 58 automated tests passed in 2.974 seconds. Offline acquisition state, checkpoint restoration, retry handling and corruption detection verified using test fixtures. Live batch acquisition and Kaggle persistence verification remain pending.
