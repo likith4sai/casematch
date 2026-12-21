@@ -90,7 +90,7 @@ Old extractor source SHA-256 unchanged:
 - [x] Implement private draft/review gate and deterministic corpus export.
 - [x] 153 author-offline tests passed; actual completed extraction chain restored and unreviewed export refused.
 - [x] Owner Windows regression and commit.
-- [ ] Existing private Kaggle notebook overlay, offline tests, actual metadata load.
+- [x] Existing private Kaggle notebook overlay, offline tests, actual metadata load.
 - [ ] Individually review actual source reuse/notice/consent/privacy, patient separation and exact minimized draft; no automatic approval.
 - [ ] If actual review passes, privately export, independently restore and confirm useful minimized corpus records.
 - [ ] Extend verified acquisition/extraction cohort workflow and complete 100 eligible reviewed cases (F1).

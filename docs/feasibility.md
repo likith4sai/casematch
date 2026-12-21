@@ -123,3 +123,16 @@ edc08784acf2d2e5cd696dd5b8a9ce72ce495ac57649725a2427a4037b124523
 
 
 2026-12-19: F1E eligibility and private corpus builder v0.5.0 Windows verification PASSED. Downloaded archive SHA-256 verified. All 153 automated tests passed in 12.733 seconds using Node 24.16.0 and Python 3.12.10. Previous 122 regression tests and 31 new eligibility tests passed. Actual human-reviewed corpus preparation remains pending.
+
+## 2026-12-19 - F1E Kaggle Verification
+
+- All 153 automated tests passed in 10.560 seconds.
+- Combined source integrity verified.
+- Actual acquisition and extraction checkpoint chain verified.
+- Loaded 10 articles and 16 paragraph metadata entries.
+- Five structured candidates awaiting individual review.
+- One multiple-case hold, one unstructured hold, and three non-English exclusions.
+- Unreviewed corpus export correctly refused.
+- Approved cases: 0.
+- Actual eligibility review and private corpus preparation remain pending.
+
