@@ -1,0 +1,104 @@
+import { useEffect, useRef, useState } from 'react'
+import type { FormEvent } from 'react'
+import { createRoot } from 'react-dom/client'
+import './style.css'
+
+type Status = {release_id: string; corpus_kind: string; case_count: number; retrieval: string; generation: string}
+type Match = {rank:number; id:string; title:string; summary:string; tags:string[]; matched_terms:string[]; evidence_ids:string[]}
+type Evidence = {id:string; section:string; text:string}
+type Detail = {id:string; title:string; summary:string; tags:string[]; evidence:Evidence[]}
+const examples = [
+  'Persistent dry cough, fatigue and patchy peripheral lung opacities',
+  'Fever, productive cough and focal lower-lobe opacity',
+  'Intermittent wheezing, chest tightness and nighttime cough',
+]
+async function api<T>(path:string, init?:RequestInit):Promise<T> {
+  const response = await fetch(path, { ...init, cache:'no-store' })
+  if (!response.ok) {
+    const data = await response.json().catch(() => null)
+    throw new Error(typeof data?.detail === 'string' ? data.detail : 'Local API request failed. Please try again.')
+  }
+  return await response.json() as T
+}
+
+function App() {
+  const [status,setStatus] = useState<Status|null>(null)
+  const [statusError,setStatusError] = useState(false)
+  const [query,setQuery] = useState('')
+  const [confirmed,setConfirmed] = useState(false)
+  const [loading,setLoading] = useState(false)
+  const [error,setError] = useState('')
+  const [results,setResults] = useState<Match[]|null>(null)
+  const [selected,setSelected] = useState<string|null>(null)
+  const [detail,setDetail] = useState<Detail|null>(null)
+  const [detailError,setDetailError] = useState('')
+  const detailRequest = useRef<AbortController|null>(null)
+  const detailHeading = useRef<HTMLHeadingElement|null>(null)
+  const searchRef = useRef<HTMLTextAreaElement|null>(null)
+  const [submitted,setSubmitted] = useState('')
+  useEffect(() => {
+    const controller = new AbortController()
+    api<Status>('/api/status',{signal:controller.signal}).then(setStatus).catch(e=>{if(e.name!=='AbortError')setStatusError(true)})
+    return ()=>controller.abort()
+  },[])
+  useEffect(()=>()=>detailRequest.current?.abort(),[])
+  async function openCase(id:string) {
+    detailRequest.current?.abort()
+    const controller = new AbortController()
+    detailRequest.current=controller
+    setSelected(id);setDetail(null);setDetailError('')
+    try {
+      const value = await api<{case:Detail}>('/api/cases/'+encodeURIComponent(id),{signal:controller.signal})
+      if (!controller.signal.aborted) { setDetail(value.case); requestAnimationFrame(()=>detailHeading.current?.focus({preventScroll:false})) }
+    } catch(e) { if(!controller.signal.aborted) setDetailError(e instanceof Error?e.message:'Unable to load evidence.') }
+  }
+  async function search(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if(loading) return
+    if(!confirmed){setError('Confirm that your description is fictional and contains no identifying information.');return}
+    if(query.trim().length<3){setError('Enter a descriptive search query.');return}
+    setLoading(true);setError('');setResults(null);setSubmitted('');setSelected(null);setDetail(null);detailRequest.current?.abort();setDetailError('')
+    try {
+      const data=await api<{results:Match[]}>('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,fictional_only:confirmed})})
+      setResults(data.results);setSubmitted(query.trim())
+    } catch(e){setError(e instanceof Error?e.message:'Search unavailable. Check the local server.')}
+    finally{setLoading(false)}
+  }
+  function clearSearch(){setQuery('');setConfirmed(false);setError('');setResults(null);setSubmitted('');detailRequest.current?.abort();setSelected(null);setDetail(null);setDetailError('');searchRef.current?.focus()}
+  function useExample(example:string){setQuery(example);setConfirmed(false);setError('');searchRef.current?.focus()}
+
+  return <div className="app">
+    <header className="topbar">
+      <div className="brand"><div className="mark" aria-hidden="true"><i/><i/><i/></div><div><strong>Case<span>Match</span></strong><small>Clinical literature explorer</small></div></div>
+      <div className="header-right"><span className={'connection '+(status?'online':'')}><span className="dot"/>{status?'Local API connected':statusError?'API unavailable':'Connecting…'}</span><span className="version">Phase 1B</span></div>
+    </header>
+    <main>
+      <div className="intro"><div><div className="eyebrow">RESEARCH WORKSPACE</div><h1>Explore similar cases.</h1><p>Find matching case descriptions and inspect the evidence behind each result.</p></div><div className="mode"><span>FICTIONAL CORPUS</span><strong>{status?status.case_count:'—'} demo cases</strong><small>Lexical search · BM25</small></div></div>
+      <div className="notice"><span className="notice-icon" aria-hidden="true">i</span><div><strong>Fictional demonstration only.</strong> These cases are invented, not published reports or medical evidence. Do not enter real patient information. This is not a diagnostic or treatment tool.</div></div>
+      <section className="search-panel" aria-labelledby="search-title">
+        <div className="section-head"><div><h2 id="search-title">Case description</h2><p>Describe a hypothetical presentation or choose a sample.</p></div><button className="text-button" type="button" onClick={clearSearch} disabled={loading}>Clear workspace</button></div>
+        <form onSubmit={search}>
+          <label className="field-label" htmlFor="query">Search description</label>
+          <textarea id="query" ref={searchRef} value={query} maxLength={400} onChange={e=>{setQuery(e.target.value);setConfirmed(false);setError('')}} placeholder="e.g. persistent dry cough, fatigue and patchy peripheral opacities…" rows={4} disabled={loading} required/>
+          <div className="input-meta"><span>Fictional, non-identifying descriptions only</span><span>{query.length}/400</span></div>
+          <div className="samples"><span>Try:</span>{examples.map((example,i)=><button key={example} type="button" disabled={loading} onClick={()=>useExample(example)}>{['Persistent cough','Acute fever','Intermittent wheeze'][i]}</button>)}</div>
+          <div className="search-actions"><label className="consent"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)} disabled={loading}/> <span>I confirm this description is fictional and non-identifying.</span></label><button className="primary" type="submit" disabled={loading || !confirmed || query.trim().length<3}>{loading?'Searching…':'Find similar cases'} <span aria-hidden="true">→</span></button></div>
+          {error&&<div className="error" role="alert">{error}</div>}
+        </form>
+      </section>
+      <div className="workspace">
+        <section className="results" aria-labelledby="results-title">
+          <div className="workspace-heading"><div><h2 id="results-title">Search results</h2><p>{results===null?'Ranked lexical matches will appear here.':results.length===0?'No matching fixture vocabulary found.':`${results.length} matching fictional ${results.length===1?'case':'cases'}`}</p></div><span className="pill">BM25</span></div>
+          <div aria-live="polite">{loading?<div className="empty">Searching fictional cases…</div>:results===null?<div className="empty"><div className="empty-symbol" aria-hidden="true">⌕</div><h3>Start with a description</h3><p>Submit a fictional scenario to retrieve matching cases.</p></div>:results.length===0?<div className="empty"><h3>No matching cases</h3><p>Try a shorter description or one of the examples. No clinical conclusion can be drawn.</p></div>:<><p className="search-context">Results for: <span>{submitted}</span></p>{results.map(match=><article key={match.id} className={'match '+(selected===match.id?'selected':'')}><div className="match-meta"><span className="rank">#{match.rank}</span><span>{match.id}</span><span className="fictional">Fictional</span></div><h3>{match.title}</h3><p>{match.summary}</p><div className="tags">{match.tags.map(tag=><span key={tag}>{tag}</span>)}</div><div className="match-footer"><span>{match.matched_terms.length} matched terms · {match.evidence_ids.length} passages</span><button type="button" className="evidence-button" aria-pressed={selected===match.id} onClick={()=>openCase(match.id)}>View evidence <span aria-hidden="true">↗</span></button></div></article>)}</>}</div>
+        </section>
+        <aside className="detail-panel" aria-labelledby="evidence-title">
+          <div className="workspace-heading"><div><h2 id="evidence-title" ref={detailHeading} tabIndex={-1}>Case evidence</h2><p>Canonical fixture passages</p></div><span className="pill">Source view</span></div>
+          {detailError?<div className="error" role="alert">{detailError}<button className="text-button" onClick={()=>selected&&openCase(selected)}>Retry</button></div>:detail?<div className="detail-body"><div className="detail-meta"><span className="fictional">Fictional case</span><span>{detail.id}</span></div><h3>{detail.title}</h3><p>{detail.summary}</p><div className="evidence-list">{detail.evidence.map(passage=><section key={passage.id} id={passage.id} className="passage"><div><strong>{passage.section}</strong><small>{passage.id}</small></div><p>{passage.text}</p></section>)}</div><p className="source-note">Source: local fictional fixture release {status?.release_id??'fictional-v1'}. No publication or external citation exists.</p></div>:<div className="empty detail-empty"><div className="empty-symbol" aria-hidden="true">▤</div><h3>{selected?'Loading evidence…':'Select a case'}</h3><p>Inspect the source passages connected to a result.</p></div>}
+          <div className="limits"><strong>About these results</strong><p>BM25 ranks matching words, not clinical similarity probabilities. Semantic embeddings and AI comparison are not enabled yet.</p></div>
+        </aside>
+      </div>
+      <footer><span>CaseMatch · Local research prototype</span><span>Fictional evidence only · No submitted queries saved by the app</span></footer>
+    </main>
+  </div>
+}
+createRoot(document.getElementById('root')!).render(<App/>)

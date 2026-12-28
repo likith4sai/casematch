@@ -1,21 +1,19 @@
-# V1 architecture
+# Local-first architecture
 
-Status: selected direction, conditional on feasibility gates; not yet implemented.
+Phase 1B implements an original React/TypeScript/Vite frontend and Python/FastAPI app. The old cloud/browser-first proposal is superseded for local development (see ADR 0001 for history and ADR 0007 for the restart). No cloud architecture is selected at this stage.
 
-## Offline
-Use supported NCBI APIs to acquire published case reports; individually check license, attribution, privacy and source IDs. Extract case sections into token-aware passages (no blind truncation). Deduplicate by article and case. Build BM25 and normalized embedding artifacts, with deterministic case/passage/row identifiers. Bulk processing runs in Kaggle CPU/GPU, Colab backup. Baseline MiniLM; record model/tokenizer revision, quantization, pooling and normalization.
+## Implemented
+- A single local origin serves compiled UI and JSON API, bound to loopback by the launcher.
+- Five explicitly fictional fixture cases, stable IDs and ten invented evidence passages. On startup, the existing artifact verifier checks the fixture directory against a manifest; Pydantic validates shape, fictional scope and unique/owned evidence IDs.
+- BM25 lexical retrieval over case title, summary, tags and passages, deterministic ties, only positive matches, no percentages. No stemming, synonym resolution or negation handling. Results return canonical IDs; detail endpoint retrieves immutable fixture evidence by ID.
+- User confirms fictional, non-identifying input. Request size and query length bounded, strict input schema, no returned query in backend errors, no query persistence or access logging through launcher. This confirmation is not a PHI detector.
+- UI displays match rank, matched lexical terms, source status, evidence, no-result and error states. No model is invoked; generation is unavailable.
 
-## Online
-React + TypeScript + Vite, Tailwind and shadcn/ui. A Web Worker will run query inference and retrieval with Transformers.js/ONNX WASM; optional WebGPU only after benchmarking. BM25 case ranks and dense passage ranks grouped by case combine via reciprocal rank fusion. Return up to ten unique cases; scores are relevance ranks, not probabilities.
+## Planned in order
+2A: Independently reviewed source records, with per-article rights, privacy, source status, attribution, review and exact payload integrity. Preserve old rules but replace old checkpoint-dependent workflow. Separate real and fictional data.
+2B: BGE small ONNX feasibility, same-model vector index, lexical/dense/RRF evaluation with held-out relevance judgments.
+3: Actual local LLM adapter, bounded server-side evidence, citation IDs and claim support, abstention and fallback. Never supply diagnoses or clinical recommendations.
+4: Local product completion and integration acceptance.
+5: Only then choose free deployment and verify rights/privacy, hosting, inference and abuse controls. No provider assumed.
 
-Hono + Zod API (Node locally; Cloudflare Workers in production). Static assets and API share an origin on Workers with Static Assets. API receives bounded case input and selected passage IDs with release ID; load canonical evidence from the matching static release, never trust client-supplied passages. Build bounded context, call a provider adapter (mock fixtures first; Workers AI GPT-OSS 20B candidate), validate structured output and citation IDs before displaying. Never persist user-submitted case text. No private patient data allowed. Retrieval remains usable on quota exhaustion or inference errors; lexical-only fallback clearly labeled if dense search fails.
-
-## Release formats
-Offline: XML source, JSONL acquisition and judgment records, Parquet cases/passages, NumPy arrays (checkpoint). Browser: versioned JSON metadata and sharded evidence, Float32 little-endian matrix, explicit passage-row ID mapping, serialized BM25 index. Manifest records corpus and model revisions, schema, dimensions, tokenizer/pooling/normalization, provenance, pipeline commit, file sizes and hashes. Exact index format to be tested before freezing.
-Canonical release manifests and search evidence must refer to the same version; reject unknown release/IDs. Publish only eligible artifacts. The hosting file/count budget includes model and WASM assets, not just corpus files.
-
-## Planned structure
-`apps/web`, `apps/api`, `packages/retrieval`, `packages/contracts`, `pipelines`, `notebooks`, `evaluation`, `artifacts/manifests`, `tests`, `schemas`, `scripts`, `docs`, `.github/workflows`. Add directories when actual code needs them. Dependency pins and CI configuration are Phase 1 work.
-
-## Deferred
-No database, accounts, institutional workspaces, custom model training, reranker, multimodal analysis or agent framework in V1. Revisit only if evidence supports a change or in V2.
+Existing legacy pipelines, historical checkpoint evidence and tests are retained, not runtime dependencies (except the generic integrity verifier). No DB, GPU training or vector database initially.

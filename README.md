@@ -1,40 +1,42 @@
-# CaseMatch — repository foundation
+# CaseMatch — local clinical literature explorer
 
-CaseMatch is a research-literature discovery project for finding and comparing published clinical cases using hybrid retrieval and evidence-grounded RAG. It is not a clinical decision support or diagnosis system. Do not enter identifiable patient information.
+CaseMatch is a research/education project intended for finding and comparing published clinical case reports with hybrid retrieval and evidence-grounded RAG. **Phase 1B is a fictional-data prototype:** no real clinical corpus, embeddings, generative AI, diagnosis or treatment functionality. Never enter patient-identifying information or actual patient records.
 
-**Milestone:** repository foundation (Phase 0). No application, corpus, model, cloud account, or deployment is included yet.
+## Run locally (Windows PowerShell)
 
-## Local setup (Windows PowerShell)
-
-Extract this folder into a new `$HOME\Projects\casematch` directory. Keep the earlier `casematch-phase0` experiment separate. Run the following from the extracted folder:
+From the cloned repository root, using Python 3.12 and Node 24:
 
 ```powershell
-node --version
-npm.cmd --version
-python --version
-git --version
-npm.cmd ci --ignore-scripts
-npm.cmd run check
-git init -b main
-git status --short
+python scripts/run_local.py --setup
 ```
 
-The dependency-free checks need Node 24.x, Python 3.12.x, npm and Git. The initial npm lockfile contains no external dependencies. GitHub and Cloudflare setup are deferred. Review the files before staging and committing. If Git requests identity, configure your own name and email locally; do not paste credentials or tokens into chat.
+First run downloads the pinned Python runtime dependencies and npm lockfile dependencies, creates a local virtual environment, builds the UI, and starts Uvicorn **on 127.0.0.1 only**. Open **http://127.0.0.1:8000**. Internet access is needed for setup, not for search. Press Ctrl+C to stop. Later starts:
 
-## Start here
-- [Architecture](docs/architecture.md)
-- [Engineering guardrails](AGENTS.md)
-- [Decision record](docs/decisions/0001-v1-architecture.md)
-- [Feasibility test plan](docs/feasibility.md)
+```powershell
+python scripts/run_local.py
+```
+
+Select a sample, confirm fictional/non-identifying input, search for matches and open a case's evidence. No external publication links are fabricated. BM25 is lexical relevance, not a diagnosis or probability. The app does not persist search descriptions, but users must not enter private data. Do not expose the development server publicly.
+
+## Application checks
+
+From the root, after setup:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r apps/api/requirements-test.txt
+.\.venv\Scripts\python.exe -m unittest discover -s apps/api/tests -v
+npm.cmd --prefix apps/web run build
+```
+
+Original offline acquisition tests remain separate: `npm.cmd run check` (not a prerequisite to run the app). On POSIX use `.venv/bin/python` instead.
+
+## Architecture and progress
+
+- [Local-first architecture](docs/architecture.md)
+- [Phase 1B decision record](docs/decisions/0007-local-first-vertical-slice.md)
 - [Implementation checklist](docs/implementation-checklist.md)
+- [Engineering guardrails](AGENTS.md)
 - [Data provenance](docs/data-provenance.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-## Foundation verification tools
-- `python scripts/verify_artifacts.py assets PATH`: check flat per-file size and total file count throughout a deployment directory.
-- `python scripts/verify_artifacts.py snapshot PAYLOAD_DIR MANIFEST.json`: create a content integrity manifest outside the payload directory.
-- `python scripts/verify_artifacts.py verify PAYLOAD_DIR MANIFEST.json`: compare a restored payload against the original manifest.
-
-These are local integrity checks, not evidence of a Cloudflare deployment or Kaggle checkpoint recovery. See the test plan for the live gates.
-
-Source licensing for the project itself is undecided; do not publish the repository until the owner chooses a license and checks third-party notices.
+Legacy acquisition, extraction, eligibility, historical decisions and artifact tools are preserved. No Kaggle checkpoints or cloud credentials are required. Source license for CaseMatch itself remains undecided. No deployment or public data release is authorized by this milestone.
