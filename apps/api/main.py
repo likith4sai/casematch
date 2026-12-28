@@ -1,17 +1,21 @@
 """CaseMatch Phase 1B local API and compiled single-origin frontend."""
 from pathlib import Path
+import os
 
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from .corpus import load_corpus
+from .corpus import load_corpus, load_literature
 from .retrieval import BM25, tokenize
 
-corpus = load_corpus()
+mode = os.environ.get("CASEMATCH_CORPUS", "fictional")
+if mode not in {"fictional", "literature_preview"}:
+    raise ValueError("Unrecognized CaseMatch corpus mode")
+corpus = load_literature() if mode == "literature_preview" else load_corpus()
 cases = {case.id: case for case in corpus.cases}
 index = BM25([" ".join([c.title, c.summary, *c.tags, *(p.text for p in c.evidence)]) for c in corpus.cases])
 app = FastAPI(title="CaseMatch local research prototype", version="0.1.0", docs_url=None, redoc_url=None, openapi_url=None)
@@ -32,6 +36,9 @@ class SearchInput(BaseModel):
 
 @app.middleware("http")
 async def no_cache(request: Request, call_next):
+    # Private literature preview is not a deployment mode.
+    if corpus.kind == "literature_preview" and (request.client is None or request.client.host not in {"127.0.0.1", "::1"}):
+        return JSONResponse({"detail": "Literature preview is local-only."}, status_code=403)
     response = await call_next(request)
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
@@ -67,15 +74,16 @@ async def search(request: Request):
         results.append({"rank": rank, "id": case.id, "title": case.title, "summary": case.summary,
                         "tags": case.tags,
                         "matched_terms": sorted(terms.intersection(tokenize(" ".join([case.title, case.summary, *case.tags, *(p.text for p in case.evidence)])))),
-                        "evidence_ids": [p.id for p in case.evidence]})
+                        "evidence_ids": [p.id for p in case.evidence],
+                        **({"source": case.source.model_dump()} if case.source else {})})
     return {"release_id": corpus.release_id, "corpus_kind": corpus.kind, "retrieval":"BM25", "results": results}
 
 @app.get("/api/cases/{case_id}")
 def get_case(case_id: str):
     case = cases.get(case_id)
     if not case:
-        raise HTTPException(404, "Fixture case not found.")
-    return {"release_id": corpus.release_id, "corpus_kind": corpus.kind, "case": case.model_dump()}
+        raise HTTPException(404, "Case not found.")
+    return {"release_id": corpus.release_id, "corpus_kind": corpus.kind, "case": case.model_dump(exclude_none=True)}
 
 WEB = Path(__file__).resolve().parents[1] / "web" / "dist"
 if WEB.is_dir():

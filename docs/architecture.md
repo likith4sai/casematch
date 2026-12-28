@@ -1,6 +1,6 @@
 # Local-first architecture
 
-Phase 1B implements an original React/TypeScript/Vite frontend and Python/FastAPI app. The old cloud/browser-first proposal is superseded for local development (see ADR 0001 for history and ADR 0007 for the restart). No cloud architecture is selected at this stage.
+Phase 1B implemented an original React/TypeScript/Vite frontend and Python/FastAPI app. The old cloud/browser-first proposal is superseded for local development (see ADR 0001 for history and ADR 0007 for the restart). No cloud architecture is selected at this stage.
 
 ## Implemented
 - A single local origin serves compiled UI and JSON API, bound to loopback by the launcher.
@@ -9,8 +9,12 @@ Phase 1B implements an original React/TypeScript/Vite frontend and Python/FastAP
 - User confirms fictional, non-identifying input. Request size and query length bounded, strict input schema, no returned query in backend errors, no query persistence or access logging through launcher. This confirmation is not a PHI detector.
 - UI displays match rank, matched lexical terms, source status, evidence, no-result and error states. No model is invoked; generation is unavailable.
 
+## Phase 2A extension
+
+An explicit --literature mode loads a separate ignored, manifest-verified private preview with five source-screened adult case reports and 15 paraphrased evidence passages. A typed provenance record identifies the original article, license, author attribution, consent locator, source status limitations and modifications; search and canonical details include source metadata. Missing/invalid release or mixed corpus fails closed. Human review is pending; the app remains local-only and fictional by default. No publication records are part of the code patch.
+
 ## Planned in order
-2A: Independently reviewed source records, with per-article rights, privacy, source status, attribution, review and exact payload integrity. Preserve old rules but replace old checkpoint-dependent workflow. Separate real and fictional data.
+2A public-release gate: Independently reviewed source records, with per-article rights, privacy, source status, attribution, review and exact payload integrity. Preserve old rules but replace old checkpoint-dependent workflow. Separate real and fictional data.
 2B: BGE small ONNX feasibility, same-model vector index, lexical/dense/RRF evaluation with held-out relevance judgments.
 3: Actual local LLM adapter, bounded server-side evidence, citation IDs and claim support, abstention and fallback. Never supply diagnoses or clinical recommendations.
 4: Local product completion and integration acceptance.

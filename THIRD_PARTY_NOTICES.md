@@ -10,7 +10,7 @@ No external clinical data, model weights or upstream application source copied. 
 | Dependency | Version | License (package metadata) |
 |---|---|---|
 | React / React DOM | 19.2.3 | MIT |
-| Vite | 7.3.1 | MIT |
+| Vite | 7.3.8 | MIT |
 | TypeScript | 5.9.3 | Apache-2.0 |
 | @types/react | 19.2.7 | MIT |
 | @types/react-dom | 19.2.3 | MIT |
@@ -20,3 +20,6 @@ No external clinical data, model weights or upstream application source copied. 
 | HTTPX (tests) | 0.28.1 | BSD-3-Clause |
 
 These licenses were read from installed package metadata. Complete transitive license review and distribution notices are a release gate. No third-party dependencies or built bundles are redistributed in the Phase 1B source patch.
+
+## Phase 2A
+No new third-party code or dependencies. Private literature preview data is delivered separately outside Git; per-record complete attribution, source links and CC BY 4.0 license are visible in the app and recorded in the private package. No public data release approval.
