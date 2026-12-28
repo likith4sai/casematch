@@ -7,7 +7,7 @@ import unittest
 from fastapi.testclient import TestClient
 from apps.api.corpus import ROOT, load_corpus, Corpus
 from apps.api.main import app
-from apps.api.retrieval import BM25, tokenize
+from apps.api.retrieval import BM25, tokenize, RetrievalEngine, reciprocal_rank_fusion
 
 class ApplicationTests(unittest.TestCase):
     def setUp(self):
@@ -20,7 +20,7 @@ class ApplicationTests(unittest.TestCase):
 
     def test_status(self):
         response = self.client.get("/api/status")
-        self.assertEqual(response.json(), {"release_id":"fictional-v1","corpus_kind":"fictional","case_count":5,"retrieval":"BM25","generation":"unavailable"})
+        self.assertEqual(response.json(), {"release_id":"fictional-v1","corpus_kind":"fictional","case_count":5,"retrieval":"BM25","generation":"unavailable","semantic_state":"disabled","available_methods":["bm25"],"embedding_model":None})
         self.assertEqual(response.headers["Cache-Control"], "no-store")
 
     def test_rank_expected_and_canonical_passages(self):
@@ -37,6 +37,26 @@ class ApplicationTests(unittest.TestCase):
             self.assertEqual([p["id"] for p in canonical["evidence"]], result["evidence_ids"])
             self.assertEqual(result["title"], canonical["title"])
         self.assertNotIn("score", results[0])
+
+    def test_optional_semantic_fallback(self):
+        response = self.client.post("/api/search", json={"query":"fever productive cough","fictional_only":True,"method":"hybrid"})
+        data = response.json()
+        self.assertEqual(data["effective_method"], "bm25")
+        self.assertEqual(data["requested_method"], "hybrid")
+        self.assertIn("unavailable", data["warning"])
+        self.assertEqual(data["results"][0]["id"],"FIC-002")
+        self.assertEqual(self.client.post("/api/search", json={"query":"fever","fictional_only":True,"method":"invalid"}).status_code,422)
+
+    def test_rank_fusion_and_runtime_failure(self):
+        self.assertEqual([i for i,_ in reciprocal_rank_fusion([(0,8),(1,2)],[(1,0.9),(2,0.6)])], [1,0,2])
+        class BrokenDense:
+            def rank(self, query):
+                raise RuntimeError("private input")
+        engine = RetrievalEngine(["fever", "cough"], BrokenDense())
+        ranked, effective, warning = engine.search("fever","semantic")
+        self.assertEqual(ranked, engine.lexical.rank("fever"))
+        self.assertEqual(effective,"bm25")
+        self.assertNotIn("private input",warning)
 
     def test_no_match(self):
         self.assertEqual(self.search("unrelatedxylophone").json()["results"], [])

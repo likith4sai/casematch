@@ -1,6 +1,6 @@
 # CaseMatch — local clinical literature explorer
 
-CaseMatch is a research/education project intended for finding and comparing published clinical case reports with hybrid retrieval and evidence-grounded RAG. **Phase 2A supports a fictional default and private literature preview:** no publicly approved clinical corpus, embeddings, generative AI, diagnosis or treatment functionality. Never enter patient-identifying information or actual patient records.
+CaseMatch is a research/education project intended for finding and comparing published clinical case reports with hybrid retrieval and evidence-grounded RAG. **Phase 2B supports fictional and private literature retrieval with optional local embeddings:** no publicly approved clinical corpus, generative AI, diagnosis or treatment functionality. Never enter patient-identifying information or actual patient records.
 
 ## Run locally (Windows PowerShell)
 
@@ -27,6 +27,24 @@ python scripts/run_local.py --literature
 ```
 
 The application uses five source-screened published reports, 15 paraphrased observations, provenance and source links in this explicit local-only mode. Review is pending; no public release authorization. A missing or changed payload prevents startup; no silent fictional fallback. Never commit the private data directory. Return to fictional mode by starting without the flag.
+
+## Local semantic and hybrid retrieval (Phase 2B)
+
+With the existing base setup and private Phase 2A corpus in place, install the optional CPU inference stack and download the pinned, hash-checked BGE small ONNX release once:
+
+```powershell
+python scripts/run_local.py --literature --setup-ml
+```
+
+Later starts use `python scripts/run_local.py --literature --semantic`. Select BM25, BGE semantic or hybrid in the app. No model API token, cloud account, GPU or training required. Setup needs internet and about 67 MB of model weights plus Python packages; subsequent retrieval is local. If model setup fails, use `python scripts/run_local.py --literature` for BM25. If inference fails, the response explicitly falls back to BM25. Dense retrieval ranks candidates even for unrelated queries; ranks do not represent clinical probabilities.
+
+Optional reproducible evaluation (requires the private evaluation directory supplied separately and a previously set-up model):
+
+```powershell
+.\.venv\Scripts\python.exe scripts/evaluate_retrieval.py --output data/casematch-evaluation-v1/results-local.json
+```
+
+See [Phase 2B validation](docs/phase2b-validation.md) for the measured pilot results and limitations. Do not publish the private corpus, evaluation artifacts or weights in Git.
 
 ## Application checks
 

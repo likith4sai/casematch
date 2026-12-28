@@ -28,3 +28,38 @@ class BM25:
             if score > 0:
                 ranked.append((i, score))
         return sorted(ranked, key=lambda row: (-row[1], row[0]))
+
+# Fixed, equal-weight RRF. Never combine raw BM25 and cosine scores.
+def reciprocal_rank_fusion(*rankings, k=60):
+    scores = {}
+    for ranking in rankings:
+        for pos, (i, _) in enumerate(ranking, 1):
+            scores[i] = scores.get(i, 0.0) + 1.0 / (k + pos)
+    return sorted(scores.items(), key=lambda row: (-row[1], row[0]))
+
+def case_documents(corpus):
+    return [" ".join([c.title, c.summary, *c.tags, *(p.text for p in c.evidence)]) for c in corpus.cases]
+
+class RetrievalEngine:
+    """Shared by API and evaluation. Optional dense model, explicit fallback."""
+    def __init__(self, documents, dense=None):
+        self.documents = documents
+        self.lexical = BM25(documents)
+        self.dense = dense
+        self.terms = [set(tokenize(d)) for d in documents]
+
+    def search(self, query, method):
+        if method == "bm25":
+            return self.lexical.rank(query), "bm25", None
+        if self.dense is None:
+            return self.lexical.rank(query), "bm25", "Semantic model unavailable; using keyword retrieval."
+        try:
+            dense = self.dense.rank(query)
+        except Exception:
+            # Deliberately do not include raw exception details or user query in response/logs.
+            return self.lexical.rank(query), "bm25", "Semantic inference failed; using keyword retrieval."
+        if method == "semantic":
+            return dense, "semantic", None
+        if method == "hybrid":
+            return reciprocal_rank_fusion(self.lexical.rank(query), dense), "hybrid", None
+        raise ValueError("Unknown ranker")

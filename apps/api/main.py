@@ -1,6 +1,7 @@
-"""CaseMatch Phase 1B local API and compiled single-origin frontend."""
+"""CaseMatch local lexical and optional semantic retrieval API."""
 from pathlib import Path
 import os
+from typing import Literal
 
 
 from fastapi import FastAPI, HTTPException, Request
@@ -8,16 +9,29 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.concurrency import run_in_threadpool
 
 from .corpus import load_corpus, load_literature
-from .retrieval import BM25, tokenize
+from .retrieval import RetrievalEngine, case_documents, tokenize
 
 mode = os.environ.get("CASEMATCH_CORPUS", "fictional")
 if mode not in {"fictional", "literature_preview"}:
     raise ValueError("Unrecognized CaseMatch corpus mode")
 corpus = load_literature() if mode == "literature_preview" else load_corpus()
 cases = {case.id: case for case in corpus.cases}
-index = BM25([" ".join([c.title, c.summary, *c.tags, *(p.text for p in c.evidence)]) for c in corpus.cases])
+documents = case_documents(corpus)
+dense = None
+semantic_state = "disabled"
+if os.environ.get("CASEMATCH_SEMANTIC") == "1":
+    try:
+        from .semantic import DenseIndex
+        dense = DenseIndex(documents)
+        semantic_state = "ready"
+    except Exception as error:
+        semantic_state = "unavailable"
+        print(f"Semantic initialization unavailable ({type(error).__name__}); BM25 remains available.", flush=True)
+engine = RetrievalEngine(documents, dense)
+LABELS = {"bm25":"BM25", "semantic":"BGE semantic", "hybrid":"Hybrid (BM25 + BGE)"}
 app = FastAPI(title="CaseMatch local research prototype", version="0.1.0", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
 
@@ -25,6 +39,7 @@ class SearchInput(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     query: str = Field(min_length=3, max_length=400)
     fictional_only: bool
+    method: Literal["bm25", "semantic", "hybrid"] = "bm25"
 
     @field_validator("query")
     @classmethod
@@ -49,7 +64,9 @@ async def no_cache(request: Request, call_next):
 @app.get("/api/status")
 def status():
     return {"release_id": corpus.release_id, "corpus_kind": corpus.kind, "case_count": len(cases),
-            "retrieval": "BM25", "generation": "unavailable"}
+            "retrieval": LABELS["hybrid" if dense is not None else "bm25"], "generation": "unavailable",
+            "semantic_state": semantic_state, "available_methods": ["bm25", "semantic", "hybrid"] if dense is not None else ["bm25"],
+            "embedding_model": "BAAI/bge-small-en-v1.5" if dense is not None else None}
 
 @app.post("/api/search")
 async def search(request: Request):
@@ -69,14 +86,18 @@ async def search(request: Request):
         raise HTTPException(422, "Enter 3–400 descriptive characters and confirm fictional, non-identifying input.") from None
     results = []
     terms = set(tokenize(query.query))
-    for rank, (i, _) in enumerate(index.rank(query.query), 1):
+    ranked, effective, warning = await run_in_threadpool(engine.search, query.query, query.method)
+    if effective != "bm25" and not any(terms.intersection(engine.terms[i]) for i, _ in ranked):
+        warning = "No keyword overlap. These are semantic candidates and may be unrelated."
+    for rank, (i, _) in enumerate(ranked, 1):
         case = corpus.cases[i]
         results.append({"rank": rank, "id": case.id, "title": case.title, "summary": case.summary,
                         "tags": case.tags,
-                        "matched_terms": sorted(terms.intersection(tokenize(" ".join([case.title, case.summary, *case.tags, *(p.text for p in case.evidence)])))),
+                        "matched_terms": sorted(terms.intersection(engine.terms[i])),
                         "evidence_ids": [p.id for p in case.evidence],
                         **({"source": case.source.model_dump()} if case.source else {})})
-    return {"release_id": corpus.release_id, "corpus_kind": corpus.kind, "retrieval":"BM25", "results": results}
+    return {"release_id": corpus.release_id, "corpus_kind": corpus.kind, "retrieval":LABELS[effective],
+            "requested_method":query.method, "effective_method":effective, "warning":warning, "results": results}
 
 @app.get("/api/cases/{case_id}")
 def get_case(case_id: str):

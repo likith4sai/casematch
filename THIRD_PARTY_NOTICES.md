@@ -23,3 +23,6 @@ These licenses were read from installed package metadata. Complete transitive li
 
 ## Phase 2A
 No new third-party code or dependencies. Private literature preview data is delivered separately outside Git; per-record complete attribution, source links and CC BY 4.0 license are visible in the app and recorded in the private package. No public data release approval.
+
+## Phase 2B
+Optional local inference dependencies: FastEmbed 0.10.0 (Apache-2.0), ONNX Runtime 1.32.0 (MIT), NumPy 2.5.5 (BSD-3-Clause and bundled component licenses, see package metadata), Hugging Face Hub 2.8.0 (Apache-2.0), Tokenizers 0.23.3 (see upstream package notices). Runtime versions pinned in requirements-ml.txt; remaining dependencies are resolved by pip. The MIT-identified BAAI/bge-small-en-v1.5 model and Qdrant/bge-small-en-v1.5-onnx-Q conversion are credited in ADR 0009. Download is user-side at a pinned revision with exact file hashes; no model weights or third-party code redistributed in this patch. Complete transitive and model distribution notices remain a release gate.
