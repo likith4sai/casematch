@@ -10,6 +10,9 @@ from .local_llm import MODEL_NAME
 MAX_CASES = 3
 MAX_PASSAGES_PER_CASE = 2
 MAX_CITATIONS = 3
+# Imaging/test boilerplate alone must not qualify a passage for comparison.
+# This is a conservative support heuristic, not independently validated relevance.
+GENERIC_SUPPORT_TERMS = frozenset("ct mri imaging scan scans radiograph radiography lesion lesions finding findings test tests normal abnormal acute sudden initial subsequent patient case report reported shows showed".split())
 
 def candidates(query, ranked, corpus):
     terms = set(tokenize(query))
@@ -21,12 +24,12 @@ def candidates(query, ranked, corpus):
             if len(passage.text) > 600:
                 continue
             overlap = sorted(terms.intersection(tokenize(passage.text)))
-            if overlap:
+            if set(overlap) - GENERIC_SUPPORT_TERMS:
                 eligible.append((passage, overlap))
         # Require two distinct shared terms in the evidence of a case, not merely its title.
-        if len({term for _, overlaps in eligible for term in overlaps}) < 2:
+        if len({term for _, overlaps in eligible for term in overlaps} - GENERIC_SUPPORT_TERMS) < 2:
             continue
-        eligible.sort(key=lambda row: (-len(row[1]), row[0].id))
+        eligible.sort(key=lambda row: (-len(set(row[1])-GENERIC_SUPPORT_TERMS), -len(row[1]), row[0].id))
         for passage, overlap in eligible[:MAX_PASSAGES_PER_CASE]:
             result[chr(65 + len(result))] = (case, passage, overlap)
     return result

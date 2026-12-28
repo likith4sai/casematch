@@ -7,6 +7,7 @@ from scripts.verify_artifacts import verify
 
 ROOT = Path(__file__).resolve().parent
 LITERATURE_ROOT = ROOT.parents[1] / "data" / "casematch-literature-v1"
+EXPANDED_LITERATURE_ROOT = ROOT.parents[1] / "data" / "casematch-literature-v2"
 
 class Source(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -54,14 +55,14 @@ class Case(BaseModel):
 
 class Corpus(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
-    release_id: Literal["fictional-v1", "literature-preview-v1"]
+    release_id: Literal["fictional-v1", "literature-preview-v1", "literature-preview-v2"]
     kind: Literal["fictional", "literature_preview"]
     cases: tuple[Case, ...] = Field(min_length=1)
 
     @model_validator(mode="after")
     def check_ids(self):
-        expected = "fictional-v1" if self.kind == "fictional" else "literature-preview-v1"
-        if self.release_id != expected:
+        expected = {"fictional-v1"} if self.kind == "fictional" else {"literature-preview-v1", "literature-preview-v2"}
+        if self.release_id not in expected:
             raise ValueError("Release ID and corpus kind differ")
         ids = [case.id for case in self.cases]
         if len(ids) != len(set(ids)):
@@ -94,12 +95,31 @@ def load_corpus(root: Path = ROOT) -> Corpus:
         raise ValueError("Default corpus must be fictional")
     return corpus
 
-def load_literature(root: Path = LITERATURE_ROOT) -> Corpus:
+def literature_root() -> Path:
+    # Prefer the new installed version, but never fall back if it exists and is corrupt.
+    return EXPANDED_LITERATURE_ROOT if EXPANDED_LITERATURE_ROOT.exists() else LITERATURE_ROOT
+
+def load_literature(root: Path | None = None) -> Corpus:
     """Fail closed on missing/changed data; never silently substitute fictional cases."""
+    root = root if root is not None else literature_root()
     if not (root / "manifest.json").is_file():
         raise ValueError("Private literature release missing. Install the Phase 2A local data package.")
     verify(root / "payload", json.loads((root / "manifest.json").read_text(encoding="utf-8")))
     corpus = Corpus.model_validate_json((root / "payload" / "cases.json").read_text(encoding="utf-8"))
     if corpus.kind != "literature_preview":
         raise ValueError("Expected private literature preview release")
+    if corpus.release_id == "literature-preview-v2":
+        ledger_path = root / "payload/source-screen.json"
+        if not ledger_path.is_file():
+            raise ValueError("Expanded corpus missing its review ledger")
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        included = ledger.get("newly_included", [])
+        base_ids = ledger.get("base_case_ids", [])
+        ids = list(base_ids) + [r["pmcid"] for r in included]
+        if (ledger.get("release") != corpus.release_id or ledger.get("independent_human_approvals") != 0
+            or len(ids) != len(set(ids)) or set(ids) != {c.id for c in corpus.cases}
+            or any(r.get("state") != "included_private_preview" or r.get("review_status") != "source_screened_human_review_pending"
+                   or not r.get("adult_single_case_screened") or not r.get("direct_patient_publication_consent_screened")
+                   for r in included)):
+            raise ValueError("Expanded corpus review ledger differs from records")
     return corpus

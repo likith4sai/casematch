@@ -18,7 +18,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 def run(queries_path):
-    corpus=load_literature()
+    corpus=load_literature(LITERATURE_ROOT)
     records=json.loads(queries_path.read_text(encoding="utf-8"))
     ids=[c.id for c in corpus.cases]
     if records["corpus_release"] != corpus.release_id or not records["queries"]:

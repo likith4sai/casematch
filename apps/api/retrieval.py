@@ -8,9 +8,27 @@ STOPWORDS = frozenset("a an the in on with of and or to for is was were be has h
 def tokenize(text: str) -> list[str]:
     return [word for word in re.findall(r"[a-z0-9]+", text.lower()) if word not in STOPWORDS]
 
+# A fixed, small terminology map for retrieval only; not a medical equivalence claim.
+# Source: NLM MeSH Dyspnea D004417, Syncope D013575, Vomiting D014839,
+# Diplopia D004172, Deglutition Disorders D003680.
+TERM_ALIASES = (
+    (r"\b(?:shortness of breath|breathlessness|breathless|dyspnoea|dyspnea)\b", "dyspnea"),
+    (r"\b(?:fainting|fainted|syncope)\b", "syncope"),
+    (r"\b(?:vomiting|vomited|emesis)\b", "vomiting"),
+    (r"\b(?:double vision|diplopia)\b", "diplopia"),
+    (r"\b(?:difficulty swallowing|swallowing difficulty|dysphagia)\b", "dysphagia"),
+)
+def terminology_tokens(text: str) -> list[str]:
+    text = text.lower()
+    for pattern, canonical in TERM_ALIASES:
+        text = re.sub(pattern, canonical, text)
+    return tokenize(text)
+
+
 class BM25:
-    def __init__(self, documents: list[str], k1: float = 1.5, b: float = 0.75):
-        self.counts = [Counter(tokenize(doc)) for doc in documents]
+    def __init__(self, documents: list[str], k1: float = 1.5, b: float = 0.75, tokenizer=tokenize):
+        self.tokenizer = tokenizer
+        self.counts = [Counter(tokenizer(doc)) for doc in documents]
         self.lengths = [sum(count.values()) for count in self.counts]
         self.avg_length = sum(self.lengths) / max(1, len(documents)) or 1
         df = Counter(word for count in self.counts for word in count)
@@ -19,7 +37,7 @@ class BM25:
         self.k1, self.b = k1, b
 
     def rank(self, query: str) -> list[tuple[int, float]]:
-        terms = set(tokenize(query))
+        terms = set(self.tokenizer(query))
         ranked = []
         for i, count in enumerate(self.counts):
             length_factor = self.k1 * (1 - self.b + self.b * self.lengths[i] / self.avg_length)
@@ -42,10 +60,12 @@ def case_documents(corpus):
 
 class RetrievalEngine:
     """Shared by API and evaluation. Optional dense model, explicit fallback."""
-    def __init__(self, documents, dense=None):
+    def __init__(self, documents, dense=None, hybrid_aliases=False, hybrid_guard=False):
         self.documents = documents
         self.lexical = BM25(documents)
         self.dense = dense
+        self.hybrid_guard = hybrid_guard
+        self.hybrid_lexical = BM25(documents, tokenizer=terminology_tokens) if hybrid_aliases else self.lexical
         self.terms = [set(tokenize(d)) for d in documents]
 
     def search(self, query, method):
@@ -53,6 +73,9 @@ class RetrievalEngine:
             return self.lexical.rank(query), "bm25", None
         if self.dense is None:
             return self.lexical.rank(query), "bm25", "Semantic model unavailable; using keyword retrieval."
+        lexical = self.hybrid_lexical.rank(query) if method == "hybrid" else None
+        if self.hybrid_guard and method == "hybrid" and not lexical:
+            return [], "hybrid", "No keyword overlap in this corpus. Try BGE semantic search to explore uncertain candidates."
         try:
             dense = self.dense.rank(query)
         except Exception:
@@ -61,5 +84,5 @@ class RetrievalEngine:
         if method == "semantic":
             return dense, "semantic", None
         if method == "hybrid":
-            return reciprocal_rank_fusion(self.lexical.rank(query), dense), "hybrid", None
+            return reciprocal_rank_fusion(lexical, dense), "hybrid", None
         raise ValueError("Unknown ranker")

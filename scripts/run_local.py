@@ -23,7 +23,9 @@ def main():
     parser.add_argument("--semantic", action="store_true", help="Enable installed local model and semantic/hybrid search.")
     parser.add_argument("--setup-rag", action="store_true", help="Download the pinned local CPU model and runtime once.")
     parser.add_argument("--rag", action="store_true", help="Enable local evidence comparison.")
+    parser.add_argument("--live", action="store_true", help="Enable opt-in live metadata discovery (local only).")
     args = parser.parse_args()
+    os.environ["CASEMATCH_LIVE"] = "1" if args.live else "0"
     os.environ["CASEMATCH_RAG"] = "1" if args.rag or args.setup_rag else "0"
     os.environ["CASEMATCH_SEMANTIC"] = "1" if args.semantic or args.setup_ml else "0"
     os.environ["CASEMATCH_CORPUS"] = "literature_preview" if args.literature else "fictional"
@@ -53,7 +55,7 @@ def main():
         except subprocess.CalledProcessError:
             parser.error("Literature corpus missing or invalid. Keep the private Phase 2A data release intact.")
     run(NPM, "--prefix", "apps/web", "run", "build")
-    print("Mode: " + os.environ["CASEMATCH_CORPUS"] + " | Semantic requested: " + os.environ["CASEMATCH_SEMANTIC"] + " | RAG requested: " + os.environ["CASEMATCH_RAG"], flush=True)
+    print("Mode: " + os.environ["CASEMATCH_CORPUS"] + " | Semantic requested: " + os.environ["CASEMATCH_SEMANTIC"] + " | RAG requested: " + os.environ["CASEMATCH_RAG"] + " | Live discovery: " + os.environ["CASEMATCH_LIVE"], flush=True)
     print("CaseMatch: http://127.0.0.1:8000 (Ctrl+C to stop)", flush=True)
     try:
         run(PYTHON, "-m", "uvicorn", "apps.api.main:app", "--host", "127.0.0.1", "--port", "8000", "--no-access-log")

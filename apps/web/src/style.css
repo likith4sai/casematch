@@ -21,3 +21,13 @@ main{max-width:1180px;margin:auto;padding:42px 24px 20px}.intro{display:flex;ali
 .rag-citation{border:1px solid #dce6e0;border-radius:12px;padding:16px;min-width:0}
 .rag-citation h3{margin:8px 0;font-size:1.04rem}
 .rag-citation .source-links{display:flex;flex-wrap:wrap;gap:10px}
+.scope-switch{display:flex;gap:4px;width:fit-content;max-width:100%;padding:4px;border:1px solid #cbdad1;background:#e9f1ec;border-radius:10px;margin:0 0 18px}
+.scope-switch button{border:1px solid transparent;border-radius:7px;padding:8px 16px;background:transparent;color:var(--muted);font-weight:650;font-size:13px}
+.scope-switch button[aria-pressed=true]{background:#fff;border-color:#cbdad1;box-shadow:0 1px 3px #163d2710;color:var(--deep)}
+.live-confirmations{display:grid;gap:10px}
+.provider-row{padding:14px 0;border-bottom:1px solid #e0e8e1}
+.provider-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.provider-head strong{font-size:14px}
+.provider-row small{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+.live-match .source-links{margin:0}
+.live-match .live-doi{overflow-wrap:anywhere;margin-top:8px}

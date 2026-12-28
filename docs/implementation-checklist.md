@@ -6,13 +6,21 @@
 - [x] Phase 1B owner Windows smoke and approval; Vite/esbuild patched, owner audit 0 reported vulnerabilities, production build passed.
 - [x] Phase 2A private preview: five source-screened published reports, manifest, retrieval and provenance integration.
 - [x] Owner Windows literature preview smoke (Phase 2A startup and search confirmed by supplied logs).
-- [ ] Qualified human review and approval of exact records/rights/privacy/status for public corpus; grow toward 30–50 only as resources allow.
+- [ ] Qualified human review and approval of exact records/rights/privacy/status for public corpus; now 21 source-screened reports, further growth only after review/resources allow.
 - [x] Phase 2B: pinned BGE ONNX model, same-model corpus vectors, fixed known-target pilot comparison, real CPU inference and API integration.
 - [x] Owner Windows Phase 2B setup/smoke, hybrid results and push confirmed at a188aab.
 - [ ] Broader independent relevance judgments, out-of-domain evaluation and review before public release.
 - [x] Phase 3: actual local CPU LLM inference and constrained extractive citation-grounded comparison, canonical evidence validation, abstention and error paths.
-- [ ] Owner Windows Phase 3 setup/acceptance and independent evidence relevance evaluation.
-- [ ] Phase 4: complete local product, accessibility/responsiveness, integrated tests, evaluation, reproducible README.
+- [x] Owner Windows Phase 3 setup, model download, server startup, retrieval and code push confirmed at 417a9a4.
+- [ ] Owner Windows generated comparison acceptance and independent evidence relevance evaluation.
+- [x] Phase 4A: bounded source screening, v2 private corpus integration, real expanded-corpus inference, frozen retrieval pilot and conservative result/evidence filtering.
+- [x] Phase 4A owner Windows startup and retrieval (21 reports) confirmed in conversation; owner generated comparison not shown.
+- [x] Multi-source feasibility research: free EPMC/PubMed metadata probes, OA limitations, optional OpenAlex/Crossref metadata routes.
+- [x] Phase 4B1: opt-in federated metadata discovery, two adapters, identity/status screening, local title ranking, partial failures and offline isolation.
+- [ ] Phase 4B1 owner Windows acceptance with live queries and offline mode.
+- [ ] Phase 4B2: on-demand, explicitly eligible evidence acquisition and private evidence comparison, independent rights/privacy review before public release.
+- [ ] Phase 4B3: held-out live retrieval/relevance and evidence evaluation.
+- [ ] Phase 4C: product polish, accessibility/responsiveness, release readiness.
 - [ ] Phase 5: free deployment after local acceptance, public data reuse and privacy review, no secrets, quota/abuse controls. No publication without authorization.
 
 Old pilot tests/checkpoints are historical and not required for the restart. No publicly approved clinical corpus or deployment yet. No clinical accuracy claims.

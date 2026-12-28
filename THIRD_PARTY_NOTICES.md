@@ -29,3 +29,11 @@ Optional local inference dependencies: FastEmbed 0.10.0 (Apache-2.0), ONNX Runti
 
 ## Phase 3
 Qwen/Qwen2.5-0.5B-Instruct-GGUF (Apache-2.0), revision 9217f5db79a29953eb74d5343926648285ec7e67, Q4_0 model file. llama.cpp b6500 CPU x64 prebuilt runtime (MIT; retain bundled third-party notices in local runtime directory). See ADR 0010 and rag_model_spec.json for official source links, exact SHA-256, and versioned runtime files. Model and runtime are downloaded locally, not redistributed in the source patch. No new Python or npm packages. Third-party dependency/security and distribution review remains required before public release.
+
+
+## Phase 4A
+No new third-party code, inference models or runtime dependencies. Sixteen additional article-text records were individually source-screened for explicit CC BY 4.0. Private v2 data retains per-article attribution, source and license links, modification information and a manifest-bound screening ledger. CaseMatch does not distribute original article XML, images or private patient records. Article copyright permission is not comprehensive privacy or public-release authorization; independent review is pending for all 21 records.
+
+
+## Phase 4B1
+No new dependencies, model files or third-party code copied. Europe PMC and NCBI PubMed are credited as live metadata sources; provider terms, [NCBI disclaimer](https://www.ncbi.nlm.nih.gov/About/disclaimer.html) and individual article rights apply. See ADR 0012. Search returns bibliographic title and citation facts plus original publication links, not abstracts, clinical text or newly licensed source observations. CaseMatch does not assert rights over returned publications.

@@ -66,3 +66,29 @@ class LiteratureTests(unittest.TestCase):
             with self.assertRaises(ValueError): load_literature(root)
 
 if __name__=="__main__": unittest.main()
+
+class ExpandedLiteratureTests(unittest.TestCase):
+    def test_v2_manifest_and_review_ledger(self):
+        data=example()
+        data["release_id"]="literature-preview-v2"
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            payload=root/"payload"
+            payload.mkdir()
+            (payload/"cases.json").write_text(json.dumps(data),encoding="utf-8")
+            manifest=root/"manifest.json"
+            manifest.write_text(json.dumps(snapshot(payload)),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"review ledger"):
+                load_literature(root)
+            ledger={"release":"literature-preview-v2","independent_human_approvals":0,"base_case_ids":[],
+                    "newly_included":[{"pmcid":"PMC000001","state":"included_private_preview",
+                    "review_status":"source_screened_human_review_pending","adult_single_case_screened":True,
+                    "direct_patient_publication_consent_screened":True}]}
+            (payload/"source-screen.json").write_text(json.dumps(ledger),encoding="utf-8")
+            manifest.write_text(json.dumps(snapshot(payload)),encoding="utf-8")
+            self.assertEqual(load_literature(root).release_id,"literature-preview-v2")
+            ledger["newly_included"][0]["pmcid"]="PMC999999"
+            (payload/"source-screen.json").write_text(json.dumps(ledger),encoding="utf-8")
+            manifest.write_text(json.dumps(snapshot(payload)),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"differs from records"):
+                load_literature(root)

@@ -1,6 +1,6 @@
 # CaseMatch — local clinical literature explorer
 
-CaseMatch is a research/education project intended for finding and comparing published clinical case reports with hybrid retrieval and evidence-grounded RAG. **Phase 3 supports fictional and private literature retrieval, optional local embeddings and constrained extractive RAG:** no publicly approved clinical corpus, diagnosis or treatment functionality. Never enter patient-identifying information or actual patient records.
+CaseMatch is a research/education project intended for finding and comparing published clinical case reports with hybrid retrieval and evidence-grounded RAG. **Phase 4B1 adds optional live published-literature discovery alongside the private local preview, local embeddings and constrained extractive RAG:** no publicly approved clinical corpus, diagnosis or treatment functionality. Never enter patient-identifying information or actual patient records.
 
 ## Run locally (Windows PowerShell)
 
@@ -20,13 +20,13 @@ Select a sample, confirm fictional/non-identifying input, search for matches and
 
 ## Private literature preview
 
-Place the separately supplied Phase 2A data directory at `data/casematch-literature-v1/` (ignored by Git). With the original setup complete:
+Place the separately supplied Phase 4A data directory at `data/casematch-literature-v2/` (ignored by Git). The five-report v1 directory remains supported when v2 is absent; a present but invalid v2 fails closed. With the original setup complete:
 
 ```powershell
 python scripts/run_local.py --literature
 ```
 
-The application uses five source-screened published reports, 15 paraphrased observations, provenance and source links in this explicit local-only mode. Review is pending; no public release authorization. A missing or changed payload prevents startup; no silent fictional fallback. Never commit the private data directory. Return to fictional mode by starting without the flag.
+The expanded application uses 21 source-screened published reports, 63 paraphrased observations, provenance and source links in this explicit local-only mode. Review is pending; no public release authorization. A missing or changed payload prevents startup; no silent fictional fallback. Never commit the private data directory. Return to fictional mode by starting without the flag.
 
 ## Local semantic and hybrid retrieval (Phase 2B)
 
@@ -36,7 +36,7 @@ With the existing base setup and private Phase 2A corpus in place, install the o
 python scripts/run_local.py --literature --setup-ml
 ```
 
-Later starts use `python scripts/run_local.py --literature --semantic`. Select BM25, BGE semantic or hybrid in the app. No model API token, cloud account, GPU or training required. Setup needs internet and about 67 MB of model weights plus Python packages; subsequent retrieval is local. If model setup fails, use `python scripts/run_local.py --literature` for BM25. If inference fails, the response explicitly falls back to BM25. Dense retrieval ranks candidates even for unrelated queries; ranks do not represent clinical probabilities.
+Later starts use `python scripts/run_local.py --literature --semantic`. Select BM25, BGE semantic or hybrid in the app. No model API token, cloud account, GPU or training required. Setup needs internet and about 67 MB of model weights plus Python packages; subsequent retrieval is local. If model setup fails, use `python scripts/run_local.py --literature` for BM25. If inference fails, the response explicitly falls back to BM25. Dense retrieval ranks candidates even for unrelated queries; ranks do not represent clinical probabilities. For v2, hybrid returns no candidates if there is no literal keyword match; semantic-only exploration remains available with an uncertainty warning. Results display at most eight candidates. This is a conservative presentation rule, not calibrated rejection.
 
 Optional reproducible evaluation (requires the private evaluation directory supplied separately and a previously set-up model):
 
@@ -45,6 +45,32 @@ Optional reproducible evaluation (requires the private evaluation directory supp
 ```
 
 See [Phase 2B validation](docs/phase2b-validation.md) for the measured pilot results and limitations. Do not publish the private corpus, evaluation artifacts or weights in Git.
+
+## Expanded corpus evaluation (Phase 4A)
+
+The existing Phase 2B/3 runtime and weights are reused; no new setup is needed. Start with `python scripts/run_local.py --literature --semantic --rag`. The private v2 evaluation package contains frozen queries and measured results. Optional reproduction (no need to rerun for normal use):
+
+```powershell
+.\.venv\Scripts\python.exe scripts/evaluate_retrieval_v2.py --output data/casematch-evaluation-v2/results-local.json
+```
+
+See [Phase 4A validation](docs/phase4a-validation.md). The original hybrid fusion was retained because the tested terminology variant did not improve development results. The pilot is source-known, not an independent clinical benchmark.
+
+## Live publication discovery (Phase 4B1)
+
+With the existing Phase 4A local setup:
+
+```powershell
+python scripts/run_local.py --literature --semantic --rag --live
+```
+
+Select **Live literature** to search Europe PMC and PubMed. Live discovery is disabled by default; offline search has no external requests. The live input is separate from the offline case description: enter 1–4 comma-separated hypothetical clinical keyword phrases, each 1–5 alphabetic words, and explicitly confirm both non-identifying input and sending those phrases to the providers. Provider requests may be processed or logged by the providers. Never enter actual patient information; syntactic checks are not a PHI detector.
+
+Two sources are queried concurrently, up to 20 records per source, with a single batched PubMed metadata request. Case report type, returned identifiers and available status signals are screened, with conflicting crosswalks excluded. The existing local BM25 and BGE rank bibliographic **titles**, not full-text case descriptions. Up to eight matching/ranked candidates are displayed, with per-source and distinct counts. Metadata-only results link to their original publications; they are not approved evidence and cannot enter RAG. No new packages, weights, credentials, paid API or private data download needed. Provider failures yield partial or unavailable results, never invented or silently substituted cases. Switch back to **Offline cases** to use the existing local comparison.
+
+NCBI recommends registering the application's contact details; set a genuine maintainer address locally with `$env:CASEMATCH_NCBI_EMAIL = "your-registered-email@example.com"` if available. The app does not persist submitted descriptions, keywords or upstream responses. Do not publish this loopback-only development service.
+
+See [Phase 4B1 validation](docs/phase4b1-validation.md) and [ADR 0012](docs/decisions/0012-federated-metadata-discovery.md). Crossref and OA full-text evidence review are separate follow-up work, not implied by this metadata-only phase.
 
 ## Local citation-grounded comparison (Phase 3)
 
@@ -60,7 +86,7 @@ Later starts:
 python scripts/run_local.py --literature --semantic --rag
 ```
 
-The one-time download is approximately 443 MB on Windows. No extra pip packages, GPU, API key or cloud provider. Search as usual, then click **Generate evidence comparison**. The LLM selects up to three canonical evidence IDs from a bounded set of retrieved observations; only server-owned passage text, overlap words and provenance are displayed. No free-form medical claims. The local process has a 90-second timeout; it abstains or returns an explicit unavailable state on insufficient evidence, malformed selection or runtime failure. This is a conservative pilot, not validated clinical comparison or automated fact-checking. The app does not save queries, but prompt text is temporarily passed to the local child process and may be visible to OS process monitoring. Use fictional, non-identifying case descriptions only.
+The one-time download is approximately 443 MB on Windows. No extra pip packages, GPU, API key or cloud provider. Search as usual, then click **Generate evidence comparison**. The LLM selects up to three canonical evidence IDs from a bounded set of retrieved observations; only server-owned passage text, overlap words and provenance are displayed. No free-form medical claims. Phase 4A rejects comparisons where only generic imaging/test words support a candidate; this may also reject valid synonym-only or imaging-only matches. The local process has a 90-second timeout; it abstains or returns an explicit unavailable state on insufficient evidence, malformed selection or runtime failure. This is a conservative pilot, not validated clinical comparison or automated fact-checking. The app does not save queries, but prompt text is temporarily passed to the local child process and may be visible to OS process monitoring. Use fictional, non-identifying case descriptions only.
 
 If generation setup or inference fails, run the existing `python scripts/run_local.py --literature --semantic` command. Do not repeatedly download weights; a completed valid local file is reused. See [Phase 3 validation](docs/phase3-validation.md).
 

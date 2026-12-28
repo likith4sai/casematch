@@ -61,5 +61,20 @@ class DenseIndex:
         # No user query is persisted. Serialize model access, bounded input validated by API.
         with self.lock:
             q = self._normalize(list(self.model.embed([QUERY_PREFIX + query], batch_size=1)))[0]
-        scores = self.vectors @ q
+        return self._rank_vectors(self.vectors, q)
+
+    def _rank_vectors(self, vectors, query_vector):
+        scores = vectors @ query_vector
         return sorted(((i, float(score)) for i, score in enumerate(scores)), key=lambda x: (-x[1], x[0]))
+
+    def rank_documents(self, query, documents):
+        # The live candidate set is small and transient. Reuse model and lock; do not
+        # mutate the offline index or initialize a second model.
+        if not 1 <= len(documents) <= 40:
+            raise ValueError("Unexpected live candidate count")
+        with self.lock:
+            vectors = self._normalize(list(self.model.embed(documents, batch_size=8)))
+            q = self._normalize(list(self.model.embed([QUERY_PREFIX + query], batch_size=1)))[0]
+        if vectors.shape != (len(documents), DIM):
+            raise ValueError("Invalid live vector shape")
+        return self._rank_vectors(vectors, q)

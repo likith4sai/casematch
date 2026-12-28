@@ -13,6 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .corpus import load_corpus, load_literature
 from .retrieval import RetrievalEngine, case_documents, tokenize
+from .live import LiveService, ProviderError, concepts
 
 mode = os.environ.get("CASEMATCH_CORPUS", "fictional")
 if mode not in {"fictional", "literature_preview"}:
@@ -30,7 +31,10 @@ if os.environ.get("CASEMATCH_SEMANTIC") == "1":
     except Exception as error:
         semantic_state = "unavailable"
         print(f"Semantic initialization unavailable ({type(error).__name__}); BM25 remains available.", flush=True)
-engine = RetrievalEngine(documents, dense)
+engine = RetrievalEngine(documents, dense, hybrid_guard=corpus.release_id == "literature-preview-v2")
+DISPLAY_LIMIT = 8
+live_enabled = os.environ.get("CASEMATCH_LIVE") == "1"
+live_service = LiveService() if live_enabled else None
 llm = None
 if os.environ.get("CASEMATCH_RAG") == "1":
     try:
@@ -61,8 +65,8 @@ class SearchInput(BaseModel):
 @app.middleware("http")
 async def no_cache(request: Request, call_next):
     # Private literature preview is not a deployment mode.
-    if corpus.kind == "literature_preview" and (request.client is None or request.client.host not in {"127.0.0.1", "::1"}):
-        return JSONResponse({"detail": "Literature preview is local-only."}, status_code=403)
+    if (corpus.kind == "literature_preview" or live_enabled) and (request.client is None or request.client.host not in {"127.0.0.1", "::1"}):
+        return JSONResponse({"detail": "This search mode is local-only."}, status_code=403)
     response = await call_next(request)
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
@@ -76,9 +80,17 @@ def status():
             "retrieval": LABELS["hybrid" if dense is not None else "bm25"], "generation": "ready" if llm is not None else "unavailable",
             "generation_model": MODEL_NAME if llm is not None else None,
             "semantic_state": semantic_state, "available_methods": ["bm25", "semantic", "hybrid"] if dense is not None else ["bm25"],
-            "embedding_model": "BAAI/bge-small-en-v1.5" if dense is not None else None}
+            "embedding_model": "BAAI/bge-small-en-v1.5" if dense is not None else None, "live_enabled": live_enabled}
 
-async def read_search(request: Request):
+class LiveInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    keywords: str = Field(min_length=3, max_length=120)
+    fictional_only: bool
+    remote_ok: bool
+    method: Literal["bm25", "semantic", "hybrid"] = "bm25"
+
+
+async def read_json_body(request: Request):
     if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(415, "Use JSON for searches.")
     body = bytearray()
@@ -86,6 +98,11 @@ async def read_search(request: Request):
         body.extend(chunk)
         if len(body) > 8192:
             raise HTTPException(413, "Search request is too large.")
+    return body
+
+
+async def read_search(request: Request):
+    body = await read_json_body(request)
     try:
         query = SearchInput.model_validate_json(body)
         if query.fictional_only is not True:
@@ -101,7 +118,9 @@ async def search(request: Request):
     results = []
     terms = set(tokenize(query.query))
     ranked, effective, warning = await run_in_threadpool(engine.search, query.query, query.method)
-    if effective != "bm25" and not any(terms.intersection(engine.terms[i]) for i, _ in ranked):
+    candidate_count = len(ranked)
+    ranked = ranked[:DISPLAY_LIMIT]
+    if ranked and effective != "bm25" and not any(terms.intersection(engine.terms[i]) for i, _ in ranked):
         warning = "No keyword overlap. These are semantic candidates and may be unrelated."
     for rank, (i, _) in enumerate(ranked, 1):
         case = corpus.cases[i]
@@ -111,7 +130,27 @@ async def search(request: Request):
                         "evidence_ids": [p.id for p in case.evidence],
                         **({"source": case.source.model_dump()} if case.source else {})})
     return {"release_id": corpus.release_id, "corpus_kind": corpus.kind, "retrieval":LABELS[effective],
-            "requested_method":query.method, "effective_method":effective, "warning":warning, "results": results}
+            "requested_method":query.method, "effective_method":effective, "warning":warning, "candidate_count":candidate_count, "results": results}
+
+@app.post("/api/live/search")
+async def live_search(request: Request):
+    if not live_enabled or live_service is None:
+        raise HTTPException(403, "Live discovery is disabled. Start with --live to opt in.")
+    body = await read_json_body(request)
+    try:
+        query = LiveInput.model_validate_json(body)
+        if query.fictional_only is not True or query.remote_ok is not True:
+            raise ValueError("Explicit confirmation required")
+        groups = concepts(query.keywords)
+    except (ValidationError, ValueError):
+        raise HTTPException(422, "Use 1–4 comma-separated clinical keyword phrases (1–5 words each), no identifying information or search operators. Confirm remote search.") from None
+    try:
+        return await run_in_threadpool(live_service.search, groups, query.method, dense)
+    except ProviderError as error:
+        if error.code == "busy":
+            raise HTTPException(429, "Another live search is running. Wait for it to finish.") from None
+        raise HTTPException(503, "Live discovery unavailable. Offline search remains available.") from None
+
 
 @app.post("/api/compare")
 async def compare(request: Request):
