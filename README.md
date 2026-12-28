@@ -1,6 +1,6 @@
 # CaseMatch — local clinical literature explorer
 
-CaseMatch is a research/education project intended for finding and comparing published clinical case reports with hybrid retrieval and evidence-grounded RAG. **Phase 2B supports fictional and private literature retrieval with optional local embeddings:** no publicly approved clinical corpus, generative AI, diagnosis or treatment functionality. Never enter patient-identifying information or actual patient records.
+CaseMatch is a research/education project intended for finding and comparing published clinical case reports with hybrid retrieval and evidence-grounded RAG. **Phase 3 supports fictional and private literature retrieval, optional local embeddings and constrained extractive RAG:** no publicly approved clinical corpus, diagnosis or treatment functionality. Never enter patient-identifying information or actual patient records.
 
 ## Run locally (Windows PowerShell)
 
@@ -45,6 +45,24 @@ Optional reproducible evaluation (requires the private evaluation directory supp
 ```
 
 See [Phase 2B validation](docs/phase2b-validation.md) for the measured pilot results and limitations. Do not publish the private corpus, evaluation artifacts or weights in Git.
+
+## Local citation-grounded comparison (Phase 3)
+
+After Phase 2B semantic setup, download the pinned Qwen model and CPU llama.cpp runtime once (Windows x64 or Linux x64):
+
+```powershell
+python scripts/run_local.py --literature --semantic --setup-rag
+```
+
+Later starts:
+
+```powershell
+python scripts/run_local.py --literature --semantic --rag
+```
+
+The one-time download is approximately 443 MB on Windows. No extra pip packages, GPU, API key or cloud provider. Search as usual, then click **Generate evidence comparison**. The LLM selects up to three canonical evidence IDs from a bounded set of retrieved observations; only server-owned passage text, overlap words and provenance are displayed. No free-form medical claims. The local process has a 90-second timeout; it abstains or returns an explicit unavailable state on insufficient evidence, malformed selection or runtime failure. This is a conservative pilot, not validated clinical comparison or automated fact-checking. The app does not save queries, but prompt text is temporarily passed to the local child process and may be visible to OS process monitoring. Use fictional, non-identifying case descriptions only.
+
+If generation setup or inference fails, run the existing `python scripts/run_local.py --literature --semantic` command. Do not repeatedly download weights; a completed valid local file is reused. See [Phase 3 validation](docs/phase3-validation.md).
 
 ## Application checks
 

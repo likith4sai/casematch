@@ -20,7 +20,7 @@ class ApplicationTests(unittest.TestCase):
 
     def test_status(self):
         response = self.client.get("/api/status")
-        self.assertEqual(response.json(), {"release_id":"fictional-v1","corpus_kind":"fictional","case_count":5,"retrieval":"BM25","generation":"unavailable","semantic_state":"disabled","available_methods":["bm25"],"embedding_model":None})
+        self.assertEqual(response.json(), {"release_id":"fictional-v1","corpus_kind":"fictional","case_count":5,"retrieval":"BM25","generation":"unavailable","generation_model":None,"semantic_state":"disabled","available_methods":["bm25"],"embedding_model":None})
         self.assertEqual(response.headers["Cache-Control"], "no-store")
 
     def test_rank_expected_and_canonical_passages(self):

@@ -26,3 +26,6 @@ No new third-party code or dependencies. Private literature preview data is deli
 
 ## Phase 2B
 Optional local inference dependencies: FastEmbed 0.10.0 (Apache-2.0), ONNX Runtime 1.32.0 (MIT), NumPy 2.5.5 (BSD-3-Clause and bundled component licenses, see package metadata), Hugging Face Hub 2.8.0 (Apache-2.0), Tokenizers 0.23.3 (see upstream package notices). Runtime versions pinned in requirements-ml.txt; remaining dependencies are resolved by pip. The MIT-identified BAAI/bge-small-en-v1.5 model and Qdrant/bge-small-en-v1.5-onnx-Q conversion are credited in ADR 0009. Download is user-side at a pinned revision with exact file hashes; no model weights or third-party code redistributed in this patch. Complete transitive and model distribution notices remain a release gate.
+
+## Phase 3
+Qwen/Qwen2.5-0.5B-Instruct-GGUF (Apache-2.0), revision 9217f5db79a29953eb74d5343926648285ec7e67, Q4_0 model file. llama.cpp b6500 CPU x64 prebuilt runtime (MIT; retain bundled third-party notices in local runtime directory). See ADR 0010 and rag_model_spec.json for official source links, exact SHA-256, and versioned runtime files. Model and runtime are downloaded locally, not redistributed in the source patch. No new Python or npm packages. Third-party dependency/security and distribution review remains required before public release.

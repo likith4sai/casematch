@@ -12,3 +12,12 @@ main{max-width:1180px;margin:auto;padding:42px 24px 20px}.intro{display:flex;ali
 .retrieval-control select{font:inherit;color:inherit;background:#fff;border:1px solid #c6d5cd;border-radius:8px;padding:9px 12px;max-width:100%}
 .retrieval-control small{color:#56665f;font-size:.82rem;flex-basis:100%}
 .retrieval-warning{border:1px solid #e3cf93;border-radius:8px;background:#fff9e8;padding:12px;color:#695921;font-size:.9rem}
+.rag-panel{background:#fff;border:1px solid #d9e3dd;border-radius:16px;padding:24px;margin:24px 0;box-shadow:0 2px 10px #234d3910}
+.rag-panel .section-head{align-items:center;flex-wrap:wrap;gap:16px}
+.rag-panel .primary{white-space:normal}
+.rag-query,.rag-meta{font-size:.84rem;color:#536b60}
+.rag-state{padding:10px 12px;background:#f0f6f2;border-radius:8px;color:#355446}
+.rag-citations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.rag-citation{border:1px solid #dce6e0;border-radius:12px;padding:16px;min-width:0}
+.rag-citation h3{margin:8px 0;font-size:1.04rem}
+.rag-citation .source-links{display:flex;flex-wrap:wrap;gap:10px}

@@ -31,6 +31,15 @@ if os.environ.get("CASEMATCH_SEMANTIC") == "1":
         semantic_state = "unavailable"
         print(f"Semantic initialization unavailable ({type(error).__name__}); BM25 remains available.", flush=True)
 engine = RetrievalEngine(documents, dense)
+llm = None
+if os.environ.get("CASEMATCH_RAG") == "1":
+    try:
+        from .local_llm import LocalLLM
+        llm = LocalLLM()
+    except Exception as error:
+        print(f"Generation unavailable ({type(error).__name__}); retrieval remains available.", flush=True)
+from .rag import comparison
+from .local_llm import MODEL_NAME
 LABELS = {"bm25":"BM25", "semantic":"BGE semantic", "hybrid":"Hybrid (BM25 + BGE)"}
 app = FastAPI(title="CaseMatch local research prototype", version="0.1.0", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
@@ -64,12 +73,12 @@ async def no_cache(request: Request, call_next):
 @app.get("/api/status")
 def status():
     return {"release_id": corpus.release_id, "corpus_kind": corpus.kind, "case_count": len(cases),
-            "retrieval": LABELS["hybrid" if dense is not None else "bm25"], "generation": "unavailable",
+            "retrieval": LABELS["hybrid" if dense is not None else "bm25"], "generation": "ready" if llm is not None else "unavailable",
+            "generation_model": MODEL_NAME if llm is not None else None,
             "semantic_state": semantic_state, "available_methods": ["bm25", "semantic", "hybrid"] if dense is not None else ["bm25"],
             "embedding_model": "BAAI/bge-small-en-v1.5" if dense is not None else None}
 
-@app.post("/api/search")
-async def search(request: Request):
+async def read_search(request: Request):
     if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(415, "Use JSON for searches.")
     body = bytearray()
@@ -84,6 +93,11 @@ async def search(request: Request):
     except (ValidationError, ValueError):
         # Never echo submitted descriptions in errors.
         raise HTTPException(422, "Enter 3–400 descriptive characters and confirm fictional, non-identifying input.") from None
+    return query
+
+@app.post("/api/search")
+async def search(request: Request):
+    query = await read_search(request)
     results = []
     terms = set(tokenize(query.query))
     ranked, effective, warning = await run_in_threadpool(engine.search, query.query, query.method)
@@ -98,6 +112,11 @@ async def search(request: Request):
                         **({"source": case.source.model_dump()} if case.source else {})})
     return {"release_id": corpus.release_id, "corpus_kind": corpus.kind, "retrieval":LABELS[effective],
             "requested_method":query.method, "effective_method":effective, "warning":warning, "results": results}
+
+@app.post("/api/compare")
+async def compare(request: Request):
+    query = await read_search(request)
+    return await run_in_threadpool(comparison, query.query, query.method, engine, corpus, llm)
 
 @app.get("/api/cases/{case_id}")
 def get_case(case_id: str):

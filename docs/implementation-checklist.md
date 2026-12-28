@@ -8,9 +8,11 @@
 - [x] Owner Windows literature preview smoke (Phase 2A startup and search confirmed by supplied logs).
 - [ ] Qualified human review and approval of exact records/rights/privacy/status for public corpus; grow toward 30–50 only as resources allow.
 - [x] Phase 2B: pinned BGE ONNX model, same-model corpus vectors, fixed known-target pilot comparison, real CPU inference and API integration.
-- [ ] Owner Windows Phase 2B setup/smoke; broader independent relevance judgments, out-of-domain evaluation and review before public release.
-- [ ] Phase 3: actual local inference and citation-grounded comparison, supported claims, refusal/abstention and error paths.
+- [x] Owner Windows Phase 2B setup/smoke, hybrid results and push confirmed at a188aab.
+- [ ] Broader independent relevance judgments, out-of-domain evaluation and review before public release.
+- [x] Phase 3: actual local CPU LLM inference and constrained extractive citation-grounded comparison, canonical evidence validation, abstention and error paths.
+- [ ] Owner Windows Phase 3 setup/acceptance and independent evidence relevance evaluation.
 - [ ] Phase 4: complete local product, accessibility/responsiveness, integrated tests, evaluation, reproducible README.
 - [ ] Phase 5: free deployment after local acceptance, public data reuse and privacy review, no secrets, quota/abuse controls. No publication without authorization.
 
-Old pilot tests/checkpoints are historical and not required for the restart. No publicly approved clinical corpus, verified generation or deployment yet. No clinical accuracy claims.
+Old pilot tests/checkpoints are historical and not required for the restart. No publicly approved clinical corpus or deployment yet. No clinical accuracy claims.

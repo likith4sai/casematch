@@ -21,7 +21,10 @@ def main():
     parser.add_argument("--literature", action="store_true", help="Use the private, source-screened literature preview (local only).")
     parser.add_argument("--setup-ml", action="store_true", help="Install optional ML runtime and download pinned model once.")
     parser.add_argument("--semantic", action="store_true", help="Enable installed local model and semantic/hybrid search.")
+    parser.add_argument("--setup-rag", action="store_true", help="Download the pinned local CPU model and runtime once.")
+    parser.add_argument("--rag", action="store_true", help="Enable local evidence comparison.")
     args = parser.parse_args()
+    os.environ["CASEMATCH_RAG"] = "1" if args.rag or args.setup_rag else "0"
     os.environ["CASEMATCH_SEMANTIC"] = "1" if args.semantic or args.setup_ml else "0"
     os.environ["CASEMATCH_CORPUS"] = "literature_preview" if args.literature else "fictional"
     if not shutil.which(NPM):
@@ -39,13 +42,18 @@ def main():
             run(PYTHON, "scripts/prepare_model.py")
         except subprocess.CalledProcessError:
             parser.error("Optional semantic setup failed. Start without --setup-ml or --semantic for keyword retrieval.")
+    if args.setup_rag:
+        try:
+            run(PYTHON, "scripts/prepare_rag.py")
+        except subprocess.CalledProcessError:
+            parser.error("Optional generation setup failed. Start without --setup-rag or --rag for retrieval only.")
     if args.literature:
         try:
             run(PYTHON, "-c", "from apps.api.corpus import load_literature; load_literature()")
         except subprocess.CalledProcessError:
             parser.error("Literature corpus missing or invalid. Keep the private Phase 2A data release intact.")
     run(NPM, "--prefix", "apps/web", "run", "build")
-    print("Mode: " + os.environ["CASEMATCH_CORPUS"] + " | Semantic requested: " + os.environ["CASEMATCH_SEMANTIC"], flush=True)
+    print("Mode: " + os.environ["CASEMATCH_CORPUS"] + " | Semantic requested: " + os.environ["CASEMATCH_SEMANTIC"] + " | RAG requested: " + os.environ["CASEMATCH_RAG"], flush=True)
     print("CaseMatch: http://127.0.0.1:8000 (Ctrl+C to stop)", flush=True)
     try:
         run(PYTHON, "-m", "uvicorn", "apps.api.main:app", "--host", "127.0.0.1", "--port", "8000", "--no-access-log")
