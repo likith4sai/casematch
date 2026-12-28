@@ -1,6 +1,7 @@
 """CaseMatch local lexical and optional semantic retrieval API."""
 from pathlib import Path
 import os
+import re
 from typing import Literal
 
 
@@ -14,6 +15,7 @@ from starlette.concurrency import run_in_threadpool
 from .corpus import load_corpus, load_literature
 from .retrieval import RetrievalEngine, case_documents, tokenize
 from .live import LiveService, ProviderError, concepts
+from .live_evidence import live_comparison, MAX_ARTICLES
 
 mode = os.environ.get("CASEMATCH_CORPUS", "fictional")
 if mode not in {"fictional", "literature_preview"}:
@@ -150,6 +152,36 @@ async def live_search(request: Request):
         if error.code == "busy":
             raise HTTPException(429, "Another live search is running. Wait for it to finish.") from None
         raise HTTPException(503, "Live discovery unavailable. Offline search remains available.") from None
+
+
+class LiveCompareInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    search_id: str = Field(min_length=32, max_length=32, pattern=r"^[A-Za-z0-9_-]+$")
+    pmids: list[str] = Field(min_length=1, max_length=MAX_ARTICLES)
+    preview_ok: bool
+
+
+@app.post("/api/live/compare")
+async def compare_live(request: Request):
+    if not live_enabled or live_service is None:
+        raise HTTPException(403, "Live discovery is disabled. Start with --live to opt in.")
+    body = await read_json_body(request)
+    try:
+        query = LiveCompareInput.model_validate_json(body)
+        if query.preview_ok is not True or any(not re.fullmatch(r"[1-9][0-9]{0,11}", p) for p in query.pmids):
+            raise ValueError("Explicit confirmation and valid PMID selection required")
+    except (ValidationError, ValueError):
+        raise HTTPException(422, "Choose one or two returned publications and confirm private evidence screening.") from None
+    try:
+        return await run_in_threadpool(live_comparison, live_service, query.search_id, query.pmids, dense, llm)
+    except ProviderError as error:
+        if error.code == "busy":
+            raise HTTPException(429, "Live retrieval is busy. Wait for it to finish.") from None
+        if error.code == "expired":
+            raise HTTPException(409, "Search context expired or replaced. Run a new live search.") from None
+        if error.code == "invalid_selection":
+            raise HTTPException(422, "Choose only distinct reports from the current search results.") from None
+        raise HTTPException(503, "Evidence retrieval unavailable. Publication links remain available.") from None
 
 
 @app.post("/api/compare")

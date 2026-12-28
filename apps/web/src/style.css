@@ -31,3 +31,6 @@ main{max-width:1180px;margin:auto;padding:42px 24px 20px}.intro{display:flex;ali
 .provider-row small{display:block;margin-top:6px;color:var(--muted);font-size:12px}
 .live-match .source-links{margin:0}
 .live-match .live-doi{overflow-wrap:anywhere;margin-top:8px}
+.live-preview-consent,.live-evidence-select{margin-top:12px}
+.live-preview-consent{margin-bottom:12px}
+.rag-panel .source-card h3{font-size:17px;margin-bottom:7px;overflow-wrap:anywhere}

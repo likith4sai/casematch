@@ -37,3 +37,6 @@ No new third-party code, inference models or runtime dependencies. Sixteen addit
 
 ## Phase 4B1
 No new dependencies, model files or third-party code copied. Europe PMC and NCBI PubMed are credited as live metadata sources; provider terms, [NCBI disclaimer](https://www.ncbi.nlm.nih.gov/About/disclaimer.html) and individual article rights apply. See ADR 0012. Search returns bibliographic title and citation facts plus original publication links, not abstracts, clinical text or newly licensed source observations. CaseMatch does not assert rights over returned publications.
+
+## Phase 4B2
+No new third-party dependencies, model files or copied code. The official [PMC OAI-PMH API](https://pmc.ncbi.nlm.nih.gov/tools/oai/) is the optional live evidence source; [PMC developer terms](https://pmc.ncbi.nlm.nih.gov/tools/developers/) and article-specific licensing apply. Every displayed source excerpt must pass article-specific [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) screening and carries source URL, title, authors, citation, copyright notice, license link and excerpt/modification notice. Images, tables, supplements and raw XML are not distributed or stored. Copyright permission does not establish patient privacy, independent consent, public-release approval or clinical accuracy.

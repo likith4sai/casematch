@@ -1,6 +1,6 @@
 # CaseMatch — local clinical literature explorer
 
-CaseMatch is a research/education project intended for finding and comparing published clinical case reports with hybrid retrieval and evidence-grounded RAG. **Phase 4B1 adds optional live published-literature discovery alongside the private local preview, local embeddings and constrained extractive RAG:** no publicly approved clinical corpus, diagnosis or treatment functionality. Never enter patient-identifying information or actual patient records.
+CaseMatch is a research/education project intended for finding and comparing published clinical case reports with hybrid retrieval and evidence-grounded RAG. **Phase 4B2 adds opt-in live publication discovery and on-demand private source-screened evidence comparison using the existing local embeddings and constrained extractive RAG:** no publicly approved clinical corpus, diagnosis or treatment functionality. Never enter patient-identifying information or actual patient records.
 
 ## Run locally (Windows PowerShell)
 
@@ -56,7 +56,7 @@ The existing Phase 2B/3 runtime and weights are reused; no new setup is needed. 
 
 See [Phase 4A validation](docs/phase4a-validation.md). The original hybrid fusion was retained because the tested terminology variant did not improve development results. The pilot is source-known, not an independent clinical benchmark.
 
-## Live publication discovery (Phase 4B1)
+## Live literature discovery and evidence preview (Phase 4B2)
 
 With the existing Phase 4A local setup:
 
@@ -66,11 +66,15 @@ python scripts/run_local.py --literature --semantic --rag --live
 
 Select **Live literature** to search Europe PMC and PubMed. Live discovery is disabled by default; offline search has no external requests. The live input is separate from the offline case description: enter 1–4 comma-separated hypothetical clinical keyword phrases, each 1–5 alphabetic words, and explicitly confirm both non-identifying input and sending those phrases to the providers. Provider requests may be processed or logged by the providers. Never enter actual patient information; syntactic checks are not a PHI detector.
 
-Two sources are queried concurrently, up to 20 records per source, with a single batched PubMed metadata request. Case report type, returned identifiers and available status signals are screened, with conflicting crosswalks excluded. The existing local BM25 and BGE rank bibliographic **titles**, not full-text case descriptions. Up to eight matching/ranked candidates are displayed, with per-source and distinct counts. Metadata-only results link to their original publications; they are not approved evidence and cannot enter RAG. No new packages, weights, credentials, paid API or private data download needed. Provider failures yield partial or unavailable results, never invented or silently substituted cases. Switch back to **Offline cases** to use the existing local comparison.
+Two sources are queried concurrently, up to 20 records per source, with a single batched PubMed metadata request. Case report type, returned identifiers and available status signals are screened, with conflicting crosswalks excluded. The existing local BM25 and BGE rank bibliographic **titles**, not full-text case descriptions. Up to eight matching/ranked candidates are displayed, with per-source and distinct counts. Metadata-only results link to their original publications; they are not approved evidence and cannot directly enter RAG. No new packages, weights, credentials, paid API or private data download needed. Provider failures yield partial or unavailable results, never invented or silently substituted cases. Switch back to **Offline cases** to use the existing local comparison.
 
-NCBI recommends registering the application's contact details; set a genuine maintainer address locally with `$env:CASEMATCH_NCBI_EMAIL = "your-registered-email@example.com"` if available. The app does not persist submitted descriptions, keywords or upstream responses. Do not publish this loopback-only development service.
+NCBI recommends registering the application's contact details; set a genuine maintainer address locally with `$env:CASEMATCH_NCBI_EMAIL = "your-registered-email@example.com"` if available. The app writes no submitted descriptions, keywords or upstream responses to disk. A single bounded in-memory live result context binds the current selection to the submitted query, expires for use after 15 minutes and is replaced by the next search or dropped at process exit. Do not publish this loopback-only development service.
 
-See [Phase 4B1 validation](docs/phase4b1-validation.md) and [ADR 0012](docs/decisions/0012-federated-metadata-discovery.md). Crossref and OA full-text evidence review are separate follow-up work, not implied by this metadata-only phase.
+After a live search, select one or two displayed publications with PMC identifiers and DOIs, confirm the private preview, and click **Screen & compare evidence**. The acquisition path uses the official PMC OAI-PMH front-matter endpoint for a rights/identity/status preflight before requesting full-text XML through the same API. It accepts only explicit CC BY 4.0 article-text licensing, checks the full article again, and looks for single adult case structure, direct written publication consent and short matching observations. Unsupported sources are held with reasons, not treated as evidence. Source observations are ephemeral, exact short excerpts with normalized whitespace/omitted inline references, author attribution, copyright and license links. The same BGE/BM25 hybrid ranking and Qwen ID selector operate only on the screened observations. No external model calls. Up to two reports, up to two requests per report, no automatic retry. Internet/network timeouts and low coverage are expected; selected evidence remains visible if local generation abstains or is unavailable.
+
+Try **Hearing loss**, then select PMID **36536304** (PMC9762102) if returned. This was the known-source actual inference smoke test; provider results may change. The source was previously in the private v2 corpus but this test used the fictional-only offline corpus to confirm new live acquisition, not a cached local record. No manual review, de-identification guarantee, publication status certainty, clinical validation, or public-release permission; source links may retain patient linkability and providers may log requests. This research preview must stay loopback-only. Crossref/status enrichment and broader evaluated evidence coverage remain follow-up work.
+
+See [Phase 4B1 validation](docs/phase4b1-validation.md), [Phase 4B2 validation](docs/phase4b2-validation.md), [ADR 0012](docs/decisions/0012-federated-metadata-discovery.md) and [ADR 0013](docs/decisions/0013-live-evidence-preview.md).
 
 ## Local citation-grounded comparison (Phase 3)
 

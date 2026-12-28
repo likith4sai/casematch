@@ -17,8 +17,9 @@
 - [x] Phase 4A owner Windows startup and retrieval (21 reports) confirmed in conversation; owner generated comparison not shown.
 - [x] Multi-source feasibility research: free EPMC/PubMed metadata probes, OA limitations, optional OpenAlex/Crossref metadata routes.
 - [x] Phase 4B1: opt-in federated metadata discovery, two adapters, identity/status screening, local title ranking, partial failures and offline isolation.
-- [ ] Phase 4B1 owner Windows acceptance with live queries and offline mode.
-- [ ] Phase 4B2: on-demand, explicitly eligible evidence acquisition and private evidence comparison, independent rights/privacy review before public release.
+- [x] Phase 4B1 owner Windows build/startup and PubMed live query confirmed; Europe PMC timed out on owner network; partial results preserved. Offline owner switch not shown.
+- [x] Phase 4B2: bounded on-demand source-screened evidence acquisition, hybrid observation ranking, actual local Qwen citation selection and graceful holds.
+- [ ] Phase 4B2 owner Windows smoke and independent source-specific rights/privacy/clinical review before public release.
 - [ ] Phase 4B3: held-out live retrieval/relevance and evidence evaluation.
 - [ ] Phase 4C: product polish, accessibility/responsiveness, release readiness.
 - [ ] Phase 5: free deployment after local acceptance, public data reuse and privacy review, no secrets, quota/abuse controls. No publication without authorization.

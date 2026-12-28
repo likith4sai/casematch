@@ -11,6 +11,7 @@ import http.client
 import json
 import os
 import re
+import secrets
 from threading import Lock
 import time
 from urllib.error import HTTPError, URLError
@@ -21,6 +22,7 @@ from .retrieval import RetrievalEngine, tokenize
 
 EPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 PUBMED_SEARCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
+PMC_OAI = "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/"
 PUBMED_SUMMARY = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
 PROVIDERS = ("europe_pmc", "pubmed")
 LIMIT = 20
@@ -70,11 +72,22 @@ class Transport:
     """Process-local rate control. One request per second per provider; no retry."""
     def __init__(self):
         self.opener = build_opener(NoRedirect())
-        self.next_at = {p: 0.0 for p in PROVIDERS}
-        self.locks = {p: Lock() for p in PROVIDERS}
+        self.next_at = {p: 0.0 for p in (*PROVIDERS, "pmc")}
+        self.locks = {p: Lock() for p in (*PROVIDERS, "pmc")}
 
     def get(self, provider, url, params, deadline):
-        if (provider, url) not in {("europe_pmc", EPMC), ("pubmed", PUBMED_SEARCH), ("pubmed", PUBMED_SUMMARY)}:
+        return self._get(provider, url, params, deadline, xml=False)
+
+    def get_pmc(self, pmcid, prefix, deadline):
+        if not valid_id(pmcid, PMC) or prefix not in ("pmc_fm", "pmc"):
+            raise ProviderError("invalid_endpoint")
+        return self._get("pmc", PMC_OAI, {"verb":"GetRecord",
+            "identifier":"oai:pubmedcentral.nih.gov:" + pmcid[3:], "metadataPrefix":prefix},
+            deadline, xml=True)
+
+    def _get(self, provider, url, params, deadline, xml=False):
+        allowed = {("pmc", PMC_OAI)} if xml else {("europe_pmc", EPMC), ("pubmed", PUBMED_SEARCH), ("pubmed", PUBMED_SUMMARY)}
+        if (provider, url) not in allowed:
             raise ProviderError("invalid_endpoint")
         with self.locks[provider]:
             delay = self.next_at[provider] - time.monotonic()
@@ -95,7 +108,7 @@ class Transport:
                 if provider == "pubmed" and email:
                     params = {**params, "email": email}
                 req = Request(url + "?" + urlencode(params), headers={
-                    "User-Agent": "CaseMatch-research/0.1", "Accept": "application/json"})
+                    "User-Agent": "CaseMatch-research/0.1", "Accept": "application/xml" if xml else "application/json"})
                 with self.opener.open(req, timeout=timeout) as response:
                     if response.status != 200:
                         raise ProviderError("unavailable")
@@ -110,6 +123,8 @@ class Transport:
                         chunks.extend(chunk)
                         if len(chunks) > MAX_RESPONSE:
                             raise ProviderError("invalid_response")
+                if xml:
+                    return bytes(chunks)
                 data = json.loads(chunks)
                 if not isinstance(data, dict):
                     raise ProviderError("invalid_response")
@@ -328,12 +343,19 @@ class LiveService:
     def __init__(self, transport=None):
         self.transport = transport if transport is not None else Transport()
         self.admission = Lock()
+        self.snapshot = None  # one volatile, short-lived discovery context; never written to disk
 
     def search(self, groups, method, dense):
         if not self.admission.acquire(blocking=False):
             raise ProviderError("busy")
         try:
-            return self._search(groups, method, dense)
+            self.snapshot = None
+            result = self._search(groups, method, dense)
+            if result["results"]:
+                token = secrets.token_urlsafe(24)
+                self.snapshot = (token, time.monotonic() + 900, groups, result["effective_method"], tuple(result["results"]))
+                result["search_id"] = token
+            return result
         finally:
             self.admission.release()
 
