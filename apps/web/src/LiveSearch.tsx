@@ -35,49 +35,60 @@ export default function LiveSearch({availableMethods,request}:{availableMethods:
   const [comparing,setComparing]=useState(false)
   const [comparison,setComparison]=useState<LiveComparison|null>(null)
   const [compareError,setCompareError]=useState('')
+  const [expired,setExpired]=useState(false)
   const busy=loading||comparing
   const active=useRef<AbortController|null>(null)
   const input=useRef<HTMLTextAreaElement|null>(null)
+  const screeningHeading=useRef<HTMLHeadingElement|null>(null)
+  const resultsHeading=useRef<HTMLHeadingElement|null>(null)
+  const outcomeHeading=useRef<HTMLHeadingElement|null>(null)
+  const chosen=response?.results.filter(a=>selected.includes(a.pmid))??[]
+  const canScreen=Boolean(response?.search_id)&&!expired
+  const reviewSelection=()=>screeningHeading.current?.focus()
+  function resetResults(){setExpired(false);setResponse(null);setSubmitted('');setSelected([]);setPreview(false);setComparison(null);setCompareError('')}
   useEffect(()=>()=>active.current?.abort(),[])
-  function edit(value:string) {setKeywords(value);setConfirmed(false);setRemote(false);setError('')}
-  function clear(){edit('');setResponse(null);setSubmitted('');setSelected([]);setPreview(false);setComparison(null);setCompareError('');input.current?.focus()}
+  function edit(value:string) {setKeywords(value);setConfirmed(false);setRemote(false);setError('');resetResults()}
+  function clear(){edit('');input.current?.focus()}
   async function search(e:FormEvent<HTMLFormElement>){
     e.preventDefault()
     if(busy||!confirmed||!remote||keywords.trim().length<3)return
     const controller=new AbortController()
     active.current=controller
-    setError('');setResponse(null);setSelected([]);setPreview(false);setComparison(null);setCompareError('');setSubmitted(keywords.trim());setLoading(true)
+    setError('');setExpired(false);setResponse(null);setSelected([]);setPreview(false);setComparison(null);setCompareError('');setSubmitted(keywords.trim());setLoading(true)
     try{
       const result=await request<LiveResponse>('/api/live/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({keywords,fictional_only:confirmed,remote_ok:remote,method}),signal:controller.signal})
-      if(!controller.signal.aborted){setResponse(result);setSelected(result.results.filter(a=>a.pmcid&&a.doi).sort((a,b)=>Number(b.oa_reported===true)-Number(a.oa_reported===true)).slice(0,1).map(a=>a.pmid))}
+      if(!controller.signal.aborted){setResponse(result);requestAnimationFrame(()=>resultsHeading.current?.focus({preventScroll:true}))}
     }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'Live search unavailable. Offline search remains available.')}
     finally{if(!controller.signal.aborted)setLoading(false)}
   }
   async function compare(){
-    if(busy||!preview||!response?.search_id||!selected.length)return
+    if(busy||!preview||!canScreen||!response?.search_id||!selected.length)return
     const controller=new AbortController()
     active.current=controller
     setComparing(true);setComparison(null);setCompareError('')
     try {
       const data=await request<LiveComparison>('/api/live/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({search_id:response.search_id,pmids:selected,preview_ok:preview}),signal:controller.signal})
-      if(!controller.signal.aborted)setComparison(data)
-    }catch(e){if(!controller.signal.aborted)setCompareError(e instanceof Error?e.message:'Evidence preview unavailable. Publication links remain available.')}
-    finally{if(!controller.signal.aborted)setComparing(false)}
+      if(!controller.signal.aborted){setComparison(data);requestAnimationFrame(()=>outcomeHeading.current?.focus())}
+    }catch(e){if(!controller.signal.aborted){
+      setCompareError(e instanceof Error?e.message:'Evidence preview unavailable. Publication links remain available.')
+      if(e instanceof Error && 'status' in e && e.status===409){setExpired(true);setSelected([]);setConfirmed(false);setRemote(false)}
+    }}
+    finally{if(!controller.signal.aborted){setComparing(false);setPreview(false)}}
   }
   function toggle(pmid:string){
     setSelected(prev=>prev.includes(pmid)?prev.filter(p=>p!==pmid):prev.length<2?[...prev,pmid]:prev)
     setComparison(null);setCompareError('');setPreview(false)
   }
   return <>
-    <div className="notice live-notice"><span className="notice-icon" aria-hidden="true">i</span><div><strong>Online literature discovery.</strong> Only the clinical keyword phrases you enter here are sent to Europe PMC and PubMed. The providers may process or log requests. Do not enter names, dates, IDs or real patient information. Search retrieves metadata only. Optional private evidence preview then sends selected publication IDs to PMC, screens reusable text and runs comparison locally. Not for diagnosis, treatment or public release.</div></div>
+    <div className="notice live-notice"><span className="notice-icon" aria-hidden="true">i</span><div><strong>Online literature discovery.</strong> Search sends your keywords to Europe PMC and PubMed; providers may log requests. Use hypothetical features only, never real patient information. Screening sends selected publication IDs to PMC and compares eligible text locally. Private research only; not for diagnosis, treatment or public release.</div></div>
     <section className="search-panel" aria-labelledby="live-title">
       <div className="section-head"><div><h2 id="live-title">Search published literature</h2><p>Combine up to four hypothetical clinical features using commas.</p></div><button type="button" className="text-button" onClick={clear} disabled={busy}>Clear workspace</button></div>
       <form onSubmit={search}>
         <label className="field-label" htmlFor="live-keywords">Clinical keyword phrases</label>
-        <textarea id="live-keywords" ref={input} value={keywords} rows={3} maxLength={120} onChange={e=>edit(e.target.value)} disabled={busy} required placeholder="e.g. sudden hearing loss, vertigo"/>
+        <textarea id="live-keywords" ref={input} value={keywords} rows={2} maxLength={120} onChange={e=>edit(e.target.value)} disabled={busy} required placeholder="e.g. sudden hearing loss, vertigo"/>
         <div className="input-meta"><span>1–4 phrases · 1–5 words per phrase · letters only</span><span>{keywords.length}/120</span></div>
         <div className="samples"><span>Try:</span>{examples.map(([label,value])=><button key={label} type="button" disabled={busy} onClick={()=>{edit(value);input.current?.focus()}}>{label}</button>)}</div>
-        <div className="retrieval-control"><label className="field-label" htmlFor="live-method">Title ranking</label><select id="live-method" value={method} onChange={e=>setMethod(e.target.value as Method)} disabled={busy}>{(Object.keys(methods) as Method[]).map(m=><option key={m} value={m} disabled={!availableMethods.includes(m)}>{methods[m]}</option>)}</select><small>Rank deduplicated titles locally; hybrid uses a small context adjustment. No full text is downloaded during discovery.</small></div>
+        <div className="retrieval-control"><label className="field-label" htmlFor="live-method">Title ranking</label><select id="live-method" value={method} onChange={e=>{setMethod(e.target.value as Method);resetResults()}} disabled={busy}>{(Object.keys(methods) as Method[]).map(m=><option key={m} value={m} disabled={!availableMethods.includes(m)}>{methods[m]}</option>)}</select><small>Rank deduplicated titles locally; hybrid uses a small context adjustment. No full text is downloaded during discovery.</small></div>
         <div className="search-actions"><div className="live-confirmations">
           <label className="consent"><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>setConfirmed(e.target.checked)}/><span>These are fictional, non-identifying search terms.</span></label>
           <label className="consent"><input type="checkbox" checked={remote} disabled={busy} onChange={e=>setRemote(e.target.checked)}/><span>I agree to send these keyword phrases to Europe PMC and PubMed.</span></label>
@@ -85,47 +96,54 @@ export default function LiveSearch({availableMethods,request}:{availableMethods:
         {error&&<div className="error" role="alert">{error}</div>}
       </form>
     </section>
-    {response?.search_id&&response.results.length>0&&<section className="rag-panel" aria-labelledby="live-rag-title">
-      <div className="section-head"><div><h2 id="live-rag-title">Private evidence comparison</h2><p>Choose up to two publications with PMC identifiers and DOIs from the results below.</p></div><button type="button" className="primary" disabled={busy||!preview||!selected.length} onClick={compare}>{comparing?'Screening sources and running local AI…':'Screen & compare evidence'}</button></div>
-      <p className="rag-query">For: <strong>{submitted}</strong> · {selected.length}/2 selected</p>
-      <label className="consent live-preview-consent"><input type="checkbox" checked={preview} disabled={busy||!selected.length} onChange={e=>setPreview(e.target.checked)}/><span>I agree to fetch selected PMC publications for private research. Automated screening is not independent consent, privacy, or clinical review.</span></label>
-      {comparing&&<p className="rag-state" role="status">Checking source rights and identity before downloading eligible text. Local model inference may take a minute or longer.</p>}
-      {compareError&&<p className="error" role="alert">{compareError}</p>}
-      {comparison&&<div aria-live="polite">
-        <p className="rag-state">{comparison.message}</p>
-        {comparison.dispositions.map(d=><div className="provider-row" key={d.pmid}><div className="provider-head"><strong>PMID {d.pmid}</strong><span className={d.state==='screened'?'published':'fictional'}>{evidenceLabels[d.state]||stateLabels[d.state]||'Source could not be screened'}</span></div></div>)}
-        {comparison.model&&<p className="rag-meta">{comparison.model}{comparison.effective_method?' · '+methods[comparison.effective_method]:''} · Source-selection only</p>}
-        {comparison.observations.map(report=><div className="source-card" key={report.case_id}>
-          <h3>{report.title}</h3><p>{report.source.authors.join(', ')} · {report.source.journal} · {report.source.year}</p>
-          <p>{report.source.copyright_notice} · {report.source.modification_notice}</p>
-          <div className="source-links"><a href={report.source.source_url} target="_blank" rel="noreferrer">Original PMC report ↗</a><a href={report.source.license_url} target="_blank" rel="noreferrer">CC BY 4.0 ↗</a></div>
-          <div className="evidence-list">{report.evidence.map(p=>{const cite=comparison.citations.find(c=>c.evidence_id===p.id);return <div className="passage" key={p.id}><div><strong>{p.id}</strong><span className={cite?'published':'pill'}>{cite?'AI-selected citation':'Screened observation'}</span></div><p>{p.text}</p><small className="locator">{p.locator}</small>{cite&&<p className="source-note">Context-matched features (heuristic): {cite.matched_terms.join(', ')}</p>}</div>})}</div>
-        </div>)}
-        <p className="source-note">No public-release approval. Source excerpts may remain linkable to the original report. Rankings and shared terms are not clinical probabilities.</p>
-      </div>}
-    </section>}
     <div className="workspace">
       <section className="results" aria-labelledby="live-results">
-        <div className="workspace-heading"><div><h2 id="live-results">Publication results</h2><p>{response?response.state==='unavailable'?'Providers unavailable':`${response.results.length} shown · ${response.candidate_count} distinct candidates`:'Search both literature providers.'}</p></div><span className="pill">{methods[response?.effective_method??method]}</span></div>
+        <div className="workspace-heading"><div><h2 id="live-results" ref={resultsHeading} tabIndex={-1}>Publication results</h2><p>{response?response.state==='unavailable'?'Providers unavailable':`${response.results.length} shown · ${response.candidate_count} distinct candidates`:'Search both literature providers.'}</p></div><span className="pill">{methods[response?.effective_method??method]}</span></div>
+        {canScreen&&response!.results.length>0&&<div className="selection-bar"><div><strong aria-live="polite">{selected.length} of 2 selected</strong><small>{selected.length?'Review your selection before fetching evidence.':'Select reports with PMC and DOI identifiers.'}</small></div><button type="button" className="evidence-button" disabled={!selected.length||busy} onClick={reviewSelection}>Review selection →</button></div>}
         <div aria-live="polite">
-          {loading?<div className="empty"><h3>Searching live literature…</h3><p>Waiting for the two providers and local title ranking.</p></div>:response===null?<div className="empty"><div className="empty-symbol" aria-hidden="true">⌕</div><h3>Discover published case reports</h3><p>Enter hypothetical keywords or try an example.</p></div>:<>
+          {loading?<div className="empty"><h3>Searching live literature…</h3><p>Waiting for the two providers and local title ranking.</p></div>:response===null?<div className="empty"><h3>Discover published case reports</h3><p>Enter hypothetical keywords or try an example.</p></div>:<>
             {response.state==='partial'&&<p className="retrieval-warning">One or more providers returned incomplete or unavailable results. Any available candidates are shown below.</p>}
             {response.warning&&<p className="retrieval-warning">{response.warning}</p>}
             <p className="search-context">Search terms: <span>{submitted}</span></p>
-            {response.results.length===0?<div className="empty"><h3>{response.state==='unavailable'?'Live search unavailable':response.candidate_count?'No matching titles':'No eligible bibliographic candidates'}</h3><p>{response.state==='unavailable'?'You can continue using offline search. No fictional results have been substituted.':response.candidate_count?'Try semantic ranking if available, or shorter search phrases.':'Try a different hypothetical query. This does not establish absence of medical literature.'}</p></div>:response.results.map(article=><article className="match live-match" key={article.pmid}>
-              <div className="match-meta"><span className="rank">#{article.rank}</span><span>PMID {article.pmid}</span><span className="published">Case-report metadata</span></div>
+            {response.results.length===0?<div className="empty"><h3>{response.state==='unavailable'?'Live search unavailable':response.candidate_count?'No matching titles':'No eligible bibliographic candidates'}</h3><p>{response.state==='unavailable'?'You can continue using offline search. No fictional results have been substituted.':response.candidate_count?'Try semantic ranking if available, or shorter search phrases.':'Try a different hypothetical query. This does not establish absence of medical literature.'}</p></div>:response.results.map(article=><article className={'match live-match '+(selected.includes(article.pmid)?'selected':'')} key={article.pmid}>
+              <div className="match-meta"><span className="rank">#{article.rank}</span><span>PMID {article.pmid}</span><span className="metadata-label">Metadata only</span></div>
               <h3>{article.title}</h3>
               <p className="bibliography">{[article.authors,article.journal,article.year].filter(Boolean).join(' · ')}</p>
               <div className="tags">{article.providers.map(p=><span key={p}>{providers[p]}</span>)}</div>
               <p className="source-note">Evidence not reviewed · {article.oa_reported===true?'OA flag reported, reuse not verified':'Reuse rights not verified'}</p>
               <div className="match-footer"><span>{article.matched_terms.length} title keyword overlaps</span><div className="source-links"><a href={article.source_url} target="_blank" rel="noreferrer">View PubMed ↗</a>{article.pmcid&&<a href={'https://pmc.ncbi.nlm.nih.gov/articles/'+article.pmcid+'/'} target="_blank" rel="noreferrer">View PMC ↗</a>}</div></div>
-              {article.pmcid&&article.doi?<label className="consent live-evidence-select"><input type="checkbox" checked={selected.includes(article.pmid)} disabled={busy||(!selected.includes(article.pmid)&&selected.length>=2)} onChange={()=>toggle(article.pmid)}/><span>Include in private evidence screening</span></label>:<p className="source-note">Evidence screening requires a PMC identifier and DOI.</p>}
+              {article.pmcid&&article.doi?<label className="consent live-evidence-select"><input type="checkbox" checked={selected.includes(article.pmid)} disabled={!canScreen||busy||(!selected.includes(article.pmid)&&selected.length>=2)} onChange={()=>toggle(article.pmid)}/><span>{selected.includes(article.pmid)?'Selected for screening':'Select for evidence screening'}</span></label>:<p className="source-note">Evidence screening requires a PMC identifier and DOI.</p>}
               {article.doi&&<p className="source-note live-doi">DOI: {article.doi}</p>}
             </article>)}
           </>}
         </div>
       </section>
-      <aside className="detail-panel" aria-labelledby="provider-title">
+      <aside className="side-stack">
+        <section className="detail-panel screening-panel" aria-labelledby="live-rag-title">
+          <div className="workspace-heading"><div><h2 id="live-rag-title" ref={screeningHeading} tabIndex={-1}>Evidence screening</h2><p>Private, source-grounded comparison</p></div></div>
+          {expired?<><p className="error" role="alert">{compareError}</p><button type="button" className="evidence-button return-search" onClick={()=>input.current?.focus()}>Return to search ↑</button></>:!canScreen?<div className="empty detail-empty"><h3>No publications selected</h3><p>Search first, then choose up to two reports with PMC and DOI identifiers. Metadata alone is not evidence.</p></div>:<>
+          <div className="screening-summary"><strong>{selected.length} of 2 selected</strong><small>Only these publication IDs will be sent to PMC.</small></div>
+          {chosen.length===0?<p className="source-note">Select a report to check its license, publication consent and matching observations.</p>:<ul className="chosen-list">{chosen.map(a=><li key={a.pmid}><div><small>PMID {a.pmid}</small><strong>{a.title}</strong></div><button type="button" className="text-button" disabled={busy} aria-label={'Remove PMID '+a.pmid} onClick={()=>toggle(a.pmid)}>Remove</button></li>)}</ul>}
+          <label className="consent live-preview-consent"><input type="checkbox" checked={preview} disabled={busy||!selected.length} onChange={e=>setPreview(e.target.checked)}/><span>I agree to fetch selected PMC publications for private research. Automated screening is not independent consent, privacy, or clinical review.</span></label>
+          <button type="button" className="primary full-width" disabled={busy||!preview||!selected.length} onClick={compare}>{comparing?'Screening and comparing…':'Screen & compare evidence'} </button>
+          <div role="status" aria-live="polite">{comparing&&<p className="rag-state">Checking source rights and identity, then running local inference. This may take a minute or longer.</p>}</div>
+          {compareError&&<p className="error" role="alert">{compareError}</p>}
+          {comparison&&<div className="comparison-outcome">
+            <h3 ref={outcomeHeading} tabIndex={-1}>Screening outcome</h3>
+            <p className="rag-state" role="status">{comparison.message}</p>
+            {comparison.dispositions.map(d=><div className="provider-row" key={d.pmid}><div className="disposition"><strong>PMID {d.pmid}</strong><span className={d.state==='screened'?'published':'hold-label'}>{evidenceLabels[d.state]||stateLabels[d.state]||'Source could not be screened'}</span></div></div>)}
+            {comparison.model&&<p className="rag-meta">{comparison.model}{comparison.effective_method?' · '+methods[comparison.effective_method]:''} · Source-selection only</p>}
+            {comparison.observations.map(report=><article className="source-card" key={report.case_id}>
+              <h3>{report.title}</h3><p>{report.source.authors.join(', ')} · {report.source.journal} · {report.source.year}</p>
+              <div className="evidence-list">{[...report.evidence].sort((a,b)=>Number(comparison.citations.some(c=>c.evidence_id===b.id))-Number(comparison.citations.some(c=>c.evidence_id===a.id))).map(p=>{const cite=comparison.citations.find(c=>c.evidence_id===p.id);return <div className="passage" key={p.id}><div><strong>{p.id}</strong><span className={cite?'published':'metadata-label'}>{cite?'AI-selected citation':'Screened observation'}</span></div><p>{p.text}</p><small className="locator">{p.locator}</small>{cite&&<p className="source-note">Context-matched features (heuristic): {cite.matched_terms.join(', ')}</p>}</div>})}</div>
+              <div className="source-links"><a href={report.source.source_url} target="_blank" rel="noreferrer">Original PMC report ↗</a><a href={report.source.license_url} target="_blank" rel="noreferrer">CC BY 4.0 ↗</a></div>
+              <p>{report.source.copyright_notice} · {report.source.modification_notice}</p>
+            </article>)}
+            <p className="source-note">No public-release approval. Excerpts may remain linkable to the original report. Rankings and shared terms are not clinical probabilities.</p>
+          </div>}
+          </>}
+        </section>
+        <section className="detail-panel provider-panel" aria-labelledby="provider-title">
         <div className="workspace-heading"><div><h2 id="provider-title">Search providers</h2><p>Official publication metadata APIs</p></div></div>
         {(['europe_pmc','pubmed'] as Provider[]).map(p=>{
           const state=response?.provider_status.find(s=>s.provider===p)
@@ -135,6 +153,7 @@ export default function LiveSearch({availableMethods,request}:{availableMethods:
         })}
         {response&&<div className="limits"><strong>Deduplicated candidate pool</strong><p>{response.candidate_count} distinct PMIDs · {response.ranked_count} ranked by title. {response.conflicting_pmids>0?`${response.conflicting_pmids} conflicting identifier records excluded.`:''} {response.status_notice_pmids>0?`${response.status_notice_pmids} publication-status notices excluded.`:''} Up to eight are displayed. Provider totals overlap and are not additive.</p></div>}
         <div className="limits"><strong>Evidence scope</strong><p>Publication type and identifiers are checked against returned metadata. This does not establish clinical relevance, current publication status or reuse permission. Selected PMC publications may be screened for a separate private evidence comparison. Holds and failed requests never become citations. Offline cases remain unchanged.</p></div>
+        </section>
       </aside>
     </div>
   </>

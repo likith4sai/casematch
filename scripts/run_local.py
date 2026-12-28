@@ -58,7 +58,7 @@ def main():
     print("Mode: " + os.environ["CASEMATCH_CORPUS"] + " | Semantic requested: " + os.environ["CASEMATCH_SEMANTIC"] + " | RAG requested: " + os.environ["CASEMATCH_RAG"] + " | Live discovery: " + os.environ["CASEMATCH_LIVE"], flush=True)
     print("CaseMatch: http://127.0.0.1:8000 (Ctrl+C to stop)", flush=True)
     try:
-        run(PYTHON, "-m", "uvicorn", "apps.api.main:app", "--host", "127.0.0.1", "--port", "8000", "--no-access-log")
+        run(PYTHON, "-m", "uvicorn", "apps.api.main:app", "--host", "127.0.0.1", "--port", "8000", "--no-access-log", "--no-proxy-headers")
     except KeyboardInterrupt:
         pass
 

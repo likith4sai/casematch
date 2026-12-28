@@ -22,8 +22,10 @@
 - [x] Phase 4B2 owner Windows acceptance reported; prior-history citation mismatch identified.
 - [ ] Independent source-specific rights/privacy/clinical review before public release.
 - [x] Phase 4B3: assertion-aware filtering, context-adjusted live ranking, synthetic benchmark and previous known-target comparison, real local LLM and targeted real-source regression.
-- [ ] Phase 4B3 owner Windows smoke; independent, wider live title/passage relevance and clinical/rights evaluation.
-- [ ] Phase 4C: product polish, accessibility/responsiveness, release readiness.
+- [x] Phase 4B3 owner Windows smoke: one held source, one screened report, one context-matched citation.
+- [ ] Independent, wider live title/passage relevance and clinical/rights evaluation.
+- [x] Phase 4C: product polish, responsive and keyboard-oriented implementation, local browser/API protections; API suite and production build passed.
+- [ ] Phase 4C owner browser acceptance (Chromium binary unavailable in implementation workspace).
 - [ ] Phase 5: free deployment after local acceptance, public data reuse and privacy review, no secrets, quota/abuse controls. No publication without authorization.
 
 Old pilot tests/checkpoints are historical and not required for the restart. No publicly approved clinical corpus or deployment yet. No clinical accuracy claims.

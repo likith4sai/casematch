@@ -64,16 +64,36 @@ class SearchInput(BaseModel):
             raise ValueError("Enter descriptive search terms.")
         return value
 
+# Production build serves only same-origin JS/CSS; no third-party resources.
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; "
+       "img-src 'self'; font-src 'self'; connect-src 'self'; "
+       "base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+
 @app.middleware("http")
-async def no_cache(request: Request, call_next):
-    # Private literature preview is not a deployment mode.
-    if (corpus.kind == "literature_preview" or live_enabled) and (request.client is None or request.client.host not in {"127.0.0.1", "::1"}):
-        return JSONResponse({"detail": "This search mode is local-only."}, status_code=403)
-    response = await call_next(request)
-    if request.url.path.startswith("/api/"):
+async def release_protections(request: Request, call_next):
+    api_request = request.url.path.startswith("/api/")
+    origin = request.headers.get("origin")
+    expected_origin = f"{request.url.scheme}://{request.url.netloc}"
+    # Originless local CLI clients remain supported. Browser cross-origin access is
+    # rejected even if a request would otherwise pass its input/consent checks.
+    if (corpus.kind == "literature_preview" or live_enabled) and (
+        request.client is None or request.client.host not in {"127.0.0.1", "::1"}
+    ):
+        response = JSONResponse({"detail": "This search mode is local-only."}, status_code=403)
+    elif api_request and (
+        (origin is not None and origin != expected_origin)
+        or request.headers.get("sec-fetch-site") in {"cross-site", "same-site"}
+    ):
+        response = JSONResponse({"detail": "Cross-origin API requests are not allowed."}, status_code=403)
+    else:
+        response = await call_next(request)
+    if api_request or response.headers.get("content-type", "").startswith("text/html"):
         response.headers["Cache-Control"] = "no-store"
+    response.headers["Content-Security-Policy"] = CSP
+    response.headers["X-Frame-Options"] = "DENY"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     return response
 
 @app.get("/api/status")
