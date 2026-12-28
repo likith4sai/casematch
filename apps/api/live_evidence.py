@@ -15,8 +15,9 @@ from pipelines.extraction import clinical_sections as ext
 from scripts.screen_literature_v2 import scoped_article_license, CCBY
 from .live import ProviderError, DynamicDense, valid_id, PMC, ID, doi_id
 from .corpus import Evidence
-from .retrieval import RetrievalEngine, tokenize
-from .rag import comparison, GENERIC_SUPPORT_TERMS
+from .retrieval import RetrievalEngine
+from .rag import comparison
+from .context import query_context, inspect
 
 MAX_ARTICLES = 2
 MAX_PASSAGES = 3
@@ -132,8 +133,8 @@ def case_paragraphs(article):
     return paras
 
 
-def excerpts(paragraphs, query, pmcid):
-    terms = set(tokenize(query)) - GENERIC_SUPPORT_TERMS
+def excerpts(paragraphs, query, pmcid, profile=None):
+    profile = profile or query_context(query)
     candidates = []
     seen = set()
     for path, para in paragraphs:
@@ -148,17 +149,17 @@ def excerpts(paragraphs, query, pmcid):
                 or any(w not in {"CT","MRI","ECG","EKG","EEG","PET","CBC"} for w in re.findall(r"\b[A-Z]{2,}\b", sentence))
                 or UNSAFE_EXCERPT.search(sentence) or SENSITIVE.search(sentence)):
                 continue
-            overlap = terms.intersection(tokenize(sentence))
-            if not overlap or sentence in seen:
+            match = inspect(profile, sentence)
+            if not match.matched or match.conflicts or sentence in seen:
                 continue
             # Require an observation-like verb and avoid fragments from abbreviations.
             if not re.search(r"\b(?:had|reported|presented|experienced|developed|showed|revealed|demonstrated|noted|observed|was|were|appeared|complained|confirmed|found)\b", sentence, re.I):
                 continue
             seen.add(sentence)
-            candidates.append((-len(overlap), path, sentence))
+            candidates.append((-match.specific, -match.weight, len(match.blocked), path, sentence))
     candidates.sort()
     return tuple(Evidence(id=f"{pmcid}-E{i}", section="Case presentation · source excerpt", text=text, locator=path)
-                 for i, (_, path, text) in enumerate(candidates[:MAX_PASSAGES], 1))
+                 for i, (_, _, _, path, text) in enumerate(candidates[:MAX_PASSAGES], 1))
 
 @dataclass(frozen=True)
 class LiveSource:
@@ -167,7 +168,7 @@ class LiveSource:
         return self.fields.copy()
 
 
-def acquire(record, transport, query, deadline):
+def acquire(record, transport, query, deadline, profile=None):
     pmcid = record["pmcid"]
     require(valid_id(pmcid, PMC) and valid_id(record["pmid"], ID) and doi_id(record["doi"]), "identity_unverified")
     front = unwrap(transport.get_pmc(pmcid, "pmc_fm", deadline), pmcid)
@@ -176,7 +177,7 @@ def acquire(record, transport, query, deadline):
     article = unwrap(raw, pmcid)
     require(screen_front(article, record) == attribution, "source_changed")
     paragraphs = case_paragraphs(article)
-    evidence = excerpts(paragraphs, query, pmcid)
+    evidence = excerpts(paragraphs, query, pmcid, profile)
     require(bool(evidence), "no_minimized_matching_observations")
     title, authors, copyright_notice, _ = attribution
     source = LiveSource({"pmcid":pmcid, "pmid":record["pmid"], "doi":record["doi"],
@@ -203,12 +204,13 @@ def live_comparison(service, search_id, pmids, dense, llm):
         selected = {r["pmid"]:r for r in records if r["pmid"] in pmids}
         if not 1 <= len(pmids) <= MAX_ARTICLES or len(set(pmids)) != len(pmids) or set(selected) != set(pmids):
             raise ProviderError("invalid_selection")
-        query = " ".join(groups)
+        query = "; ".join(groups)
+        profile = query_context(query, groups)
         deadline = time.monotonic() + ACQUISITION_DEADLINE
         cases, dispositions = [], []
         for record in selected.values():
             try:
-                case = acquire(record, service.transport, query, deadline)
+                case = acquire(record, service.transport, query, deadline, profile)
                 cases.append(case)
                 code = "screened"
             except (ProviderError, Hold, ext.ExtractionError) as exc:
@@ -223,9 +225,10 @@ def live_comparison(service, search_id, pmids, dense, llm):
             return result
         # Re-rank the screened observations, rather than trusting metadata title ranks.
         documents = [" ".join(p.text for p in case.evidence) for case in cases]
-        engine = RetrievalEngine(documents, DynamicDense(dense, documents) if dense is not None else None, hybrid_guard=True)
+        engine = RetrievalEngine(documents, DynamicDense(dense, documents) if dense is not None else None, hybrid_guard=True,
+                                 context_documents=[tuple(p.text for p in c.evidence) for c in cases])
         corpus = SimpleNamespace(cases=cases, release_id="live-private-preview", corpus_kind="live_private_preview", kind="live_private_preview")
-        result.update(comparison(query, method, engine, corpus, llm))
+        result.update(comparison(query, method, engine, corpus, llm, profile))
         result["observations"] = [{"case_id":case.id,"title":case.title,"source":case.source.model_dump(),
                                     "evidence":[p.model_dump() for p in case.evidence]} for case in cases]
         return result

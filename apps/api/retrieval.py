@@ -60,22 +60,30 @@ def case_documents(corpus):
 
 class RetrievalEngine:
     """Shared by API and evaluation. Optional dense model, explicit fallback."""
-    def __init__(self, documents, dense=None, hybrid_aliases=False, hybrid_guard=False):
+    def __init__(self, documents, dense=None, hybrid_aliases=False, hybrid_guard=False, context_documents=None):
         self.documents = documents
+        self.context_documents = context_documents
         self.lexical = BM25(documents)
         self.dense = dense
         self.hybrid_guard = hybrid_guard
         self.hybrid_lexical = BM25(documents, tokenizer=terminology_tokens) if hybrid_aliases else self.lexical
         self.terms = [set(tokenize(d)) for d in documents]
 
-    def search(self, query, method):
+    def search(self, query, method, profile=None):
         if method == "bm25":
             return self.lexical.rank(query), "bm25", None
         if self.dense is None:
             return self.lexical.rank(query), "bm25", "Semantic model unavailable; using keyword retrieval."
         lexical = self.hybrid_lexical.rank(query) if method == "hybrid" else None
         if self.hybrid_guard and method == "hybrid" and not lexical:
-            return [], "hybrid", "No keyword overlap in this corpus. Try BGE semantic search to explore uncertain candidates."
+            compatible = False
+            if self.context_documents is not None:
+                from .context import query_context, inspect
+                profile = profile or query_context(query)
+                compatible = any(m.specific and not m.conflicts for m in
+                                 (inspect(profile, doc) for doc in self.context_documents))
+            if not compatible:
+                return [], "hybrid", "No keyword overlap in this corpus. Try BGE semantic search to explore uncertain candidates."
         try:
             dense = self.dense.rank(query)
         except Exception:
@@ -84,5 +92,9 @@ class RetrievalEngine:
         if method == "semantic":
             return dense, "semantic", None
         if method == "hybrid":
-            return reciprocal_rank_fusion(lexical, dense), "hybrid", None
+            ranked = reciprocal_rank_fusion(lexical, dense)
+            if self.context_documents is not None:
+                from .context import query_context, rerank
+                ranked = rerank(profile or query_context(query), ranked, self.context_documents)
+            return ranked, "hybrid", None
         raise ValueError("Unknown ranker")

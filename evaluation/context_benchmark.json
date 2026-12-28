@@ -1,0 +1,78 @@
+{
+  "version": "phase4b3-synthetic-v1",
+  "description": "Original hypothetical query and evidence pairs. Grades: 2 = direct compatible relevant observation, 1 = useful partial compatible observation, 0 = conflicting, historical, uncertain, other experiencer, phrase mismatch or unrelated observation. All candidate pairs judged by project author, not independent medical reviewers. No patient records.",
+  "scenarios": [
+    {"id":"auditory-history","domain":"neurology","groups":["hearing loss","vertigo","vertebral artery dissection"],"passages":[
+      {"id":"A","text":"The patient had no history of hearing impairment.","grade":0},
+      {"id":"B","text":"The patient experienced vertigo and imbalance.","grade":1},
+      {"id":"C","text":"The patient experienced hearing loss and vertigo.","grade":2},
+      {"id":"D","text":"The patient had suspected vertebral artery dissection.","grade":0},
+      {"id":"E","text":"The patient had loss of consciousness and arm pain.","grade":0}]},
+    {"id":"respiratory-negation","domain":"respiratory","groups":["fever","productive cough"],"passages":[
+      {"id":"A","text":"The patient denied fever and productive cough.","grade":0},
+      {"id":"B","text":"The patient reported fever and productive cough.","grade":2},
+      {"id":"C","text":"The patient had productive cough.","grade":1},
+      {"id":"D","text":"The patient denied fever but reported productive cough.","grade":0},
+      {"id":"E","text":"The patient experienced dry cough and vertigo.","grade":0}]},
+    {"id":"explicit-absence","domain":"respiratory","groups":["no fever","dyspnea"],"passages":[
+      {"id":"A","text":"The patient had fever and dyspnea.","grade":0},
+      {"id":"B","text":"The patient denied fever but reported shortness of breath.","grade":2},
+      {"id":"C","text":"The patient experienced breathlessness.","grade":1},
+      {"id":"D","text":"Fever and dyspnea were absent.","grade":0},
+      {"id":"E","text":"The patient had no history of fever.","grade":0}]},
+    {"id":"cardiac-uncertainty","domain":"cardiology","groups":["syncope","aortic stenosis"],"passages":[
+      {"id":"A","text":"The patient had possible syncope and suspected aortic stenosis.","grade":0},
+      {"id":"B","text":"The patient experienced fainting and aortic stenosis.","grade":2},
+      {"id":"C","text":"The patient experienced fainting.","grade":1},
+      {"id":"D","text":"The patient reported near fainting and ankle pain.","grade":0},
+      {"id":"E","text":"The patient denied syncope and aortic stenosis.","grade":0}]},
+    {"id":"gastro-history","domain":"gastroenterology","groups":["abdominal pain","vomiting"],"passages":[
+      {"id":"A","text":"The patient had a prior history of abdominal pain and vomiting.","grade":0},
+      {"id":"B","text":"The patient developed abdominal pain and emesis.","grade":2},
+      {"id":"C","text":"The patient reported abdominal pain.","grade":1},
+      {"id":"D","text":"The patient denied abdominal pain and vomiting.","grade":0},
+      {"id":"E","text":"The patient reported abdominal swelling and fainting.","grade":0}]},
+    {"id":"ocular-phrase","domain":"neurology","groups":["diplopia","arm weakness"],"passages":[
+      {"id":"A","text":"The patient reported arm pain and double vision was absent.","grade":0},
+      {"id":"B","text":"The patient experienced double vision and upper limb weakness.","grade":2},
+      {"id":"C","text":"The patient experienced diplopia after walking.","grade":1},
+      {"id":"D","text":"The patient had possible arm weakness and suspected diplopia.","grade":0},
+      {"id":"E","text":"The patient reported generalized fatigue and back pain.","grade":0}]},
+    {"id":"nonpatient","domain":"dermatology","groups":["target lesions","fever"],"passages":[
+      {"id":"A","text":"The patient's sibling experienced target lesions and fever.","grade":0},
+      {"id":"B","text":"The patient developed target lesions and fever.","grade":2},
+      {"id":"C","text":"The patient developed target lesions.","grade":1},
+      {"id":"D","text":"The patient denied fever and target lesions.","grade":0},
+      {"id":"E","text":"The patient developed an itchy scalp.","grade":0}]},
+    {"id":"compound-cue","domain":"cardiology","groups":["chest pain","dyspnea"],"passages":[
+      {"id":"A","text":"Chest pain and dyspnea were explicitly absent.","grade":0},
+      {"id":"B","text":"The patient had chest discomfort and shortness of breath.","grade":2},
+      {"id":"C","text":"The patient experienced chest pain.","grade":1},
+      {"id":"D","text":"The patient had no chest pain but developed dyspnea.","grade":0},
+      {"id":"E","text":"The patient reported pain in the ankle.","grade":0}]},
+    {"id":"swallowing","domain":"neurology","groups":["dysphagia","vomiting"],"passages":[
+      {"id":"A","text":"The patient reported difficulty swallowing and emesis.","grade":2},
+      {"id":"B","text":"The patient denied difficulty swallowing and vomiting.","grade":0},
+      {"id":"C","text":"The patient developed difficulty swallowing.","grade":1},
+      {"id":"D","text":"The patient had prior vomiting and an unrelated injury.","grade":0},
+      {"id":"E","text":"The patient had suspected dysphagia and no vomiting.","grade":0}]},
+    {"id":"cough-negative-only","domain":"respiratory","groups":["dry cough","wheezing"],"passages":[
+      {"id":"A","text":"The patient denied dry cough and wheezing.","grade":0},
+      {"id":"B","text":"The patient had a dry cough and wheezing.","grade":2},
+      {"id":"C","text":"The patient developed nonproductive cough.","grade":1},
+      {"id":"D","text":"The patient reported productive cough and no wheezing.","grade":0},
+      {"id":"E","text":"The patient had possible wheezing.","grade":0}]},
+    {"id":"absent-only-pool","domain":"respiratory","groups":["no chest pain","no dyspnea"],"passages":[
+      {"id":"A","text":"The patient reported chest pain and dyspnea.","grade":0},
+      {"id":"B","text":"The patient had no history of chest pain or dyspnea.","grade":0},
+      {"id":"C","text":"The patient reported ankle discomfort and fatigue.","grade":0},
+      {"id":"D","text":"The patient experienced chest pain but denied dyspnea.","grade":0},
+      {"id":"E","text":"The patient developed abdominal pain.","grade":0}]},
+    {"id":"unrelated-pool","domain":"musculoskeletal","groups":["ankle sprain","bruising"],"passages":[
+      {"id":"A","text":"The patient experienced respiratory distress and fever.","grade":0},
+      {"id":"B","text":"The patient reported hearing loss and vertigo.","grade":0},
+      {"id":"C","text":"The patient denied ankle sprain and bruising.","grade":0},
+      {"id":"D","text":"The patient had no history of ankle sprain.","grade":0},
+      {"id":"E","text":"The patient had suspected ankle sprain.","grade":0}]}
+  ]
+}

@@ -19,6 +19,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 
 from .retrieval import RetrievalEngine, tokenize
+from .context import query_context
 
 EPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 PUBMED_SEARCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
@@ -385,8 +386,8 @@ class LiveService:
         # Rank comparable bibliographic titles only. No abstract or source text is indexed.
         if records:
             documents = [a.title for a, _ in records]
-            engine = RetrievalEngine(documents, DynamicDense(dense, documents) if dense is not None else None)
-            ranked, effective, warning = engine.search(query, method)
+            engine = RetrievalEngine(documents, DynamicDense(dense, documents) if dense is not None else None, context_documents=documents)
+            ranked, effective, warning = engine.search(query, method, profile=query_context(query, groups))
         elif method != "bm25" and dense is None:
             effective = "bm25"
             warning = "Semantic model unavailable; using keyword retrieval."

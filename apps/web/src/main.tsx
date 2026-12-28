@@ -100,7 +100,7 @@ function App() {
   return <div className="app">
     <header className="topbar">
       <div className="brand"><div className="mark" aria-hidden="true"><i/><i/><i/></div><div><strong>Case<span>Match</span></strong><small>Clinical literature explorer</small></div></div>
-      <div className="header-right"><span className={'connection '+(status?'online':'')}><span className="dot"/>{status?'Local API connected':statusError?'API unavailable':'Connecting…'}</span><span className="version">Phase 4B2</span></div>
+      <div className="header-right"><span className={'connection '+(status?'online':'')}><span className="dot"/>{status?'Local API connected':statusError?'API unavailable':'Connecting…'}</span><span className="version">Phase 4B3</span></div>
     </header>
     <main>
       <div className="intro"><div><div className="eyebrow">RESEARCH WORKSPACE</div><h1>Explore similar cases.</h1><p>Find matching case descriptions and inspect the evidence behind each result.</p></div><div className="mode"><span>{live?'LIVE DISCOVERY':literature?'LITERATURE PREVIEW':'FICTIONAL CORPUS'}</span><strong>{live?'Europe PMC + PubMed':<>{status?status.case_count:'—'} {literature?'published reports':'demo cases'}</>}</strong><small>{status?.semantic_state==='ready'?'Local BGE embeddings ready':'Keyword search · BM25'}</small></div></div>
@@ -130,7 +130,7 @@ function App() {
           {comparison.state==='grounded'&&<div className="rag-citations">{comparison.citations.map((citation,index)=><article key={citation.evidence_id} className="rag-citation">
             <div className="match-meta"><span className="rank">[{index+1}]</span><span>{citation.evidence_id}</span></div>
             <h3>{citation.title}</h3><p>{citation.text}</p>
-            <p className="rag-meta">Shared words: {citation.matched_terms.join(', ')}{citation.locator?' · Source section: '+citation.locator:''}</p>
+            <p className="rag-meta">Context-matched features (heuristic): {citation.matched_terms.join(', ')}{citation.locator?' · Source section: '+citation.locator:''}</p>
             <div className="source-links"><button type="button" className="text-button" onClick={()=>openCase(citation.case_id)}>View canonical evidence ↗</button>{citation.source&&<a href={citation.source.publisher_url} target="_blank" rel="noreferrer">Original publication ↗</a>}</div>
           </article>)}</div>}
         </>}</div>

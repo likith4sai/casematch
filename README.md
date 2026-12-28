@@ -1,6 +1,6 @@
 # CaseMatch — local clinical literature explorer
 
-CaseMatch is a research/education project intended for finding and comparing published clinical case reports with hybrid retrieval and evidence-grounded RAG. **Phase 4B2 adds opt-in live publication discovery and on-demand private source-screened evidence comparison using the existing local embeddings and constrained extractive RAG:** no publicly approved clinical corpus, diagnosis or treatment functionality. Never enter patient-identifying information or actual patient records.
+CaseMatch is a research/education project intended for finding and comparing published clinical case reports with hybrid retrieval and evidence-grounded RAG. **Phase 4B3 adds assertion-aware evidence filtering, context-adjusted live ranking and a reproducible evaluation suite to the existing private source-screened RAG workflow:** no publicly approved clinical corpus, diagnosis or treatment functionality. Never enter patient-identifying information or actual patient records.
 
 ## Run locally (Windows PowerShell)
 
@@ -56,7 +56,7 @@ The existing Phase 2B/3 runtime and weights are reused; no new setup is needed. 
 
 See [Phase 4A validation](docs/phase4a-validation.md). The original hybrid fusion was retained because the tested terminology variant did not improve development results. The pilot is source-known, not an independent clinical benchmark.
 
-## Live literature discovery and evidence preview (Phase 4B2)
+## Live literature discovery and evidence preview (Phase 4B3)
 
 With the existing Phase 4A local setup:
 
@@ -90,9 +90,23 @@ Later starts:
 python scripts/run_local.py --literature --semantic --rag
 ```
 
-The one-time download is approximately 443 MB on Windows. No extra pip packages, GPU, API key or cloud provider. Search as usual, then click **Generate evidence comparison**. The LLM selects up to three canonical evidence IDs from a bounded set of retrieved observations; only server-owned passage text, overlap words and provenance are displayed. No free-form medical claims. Phase 4A rejects comparisons where only generic imaging/test words support a candidate; this may also reject valid synonym-only or imaging-only matches. The local process has a 90-second timeout; it abstains or returns an explicit unavailable state on insufficient evidence, malformed selection or runtime failure. This is a conservative pilot, not validated clinical comparison or automated fact-checking. The app does not save queries, but prompt text is temporarily passed to the local child process and may be visible to OS process monitoring. Use fictional, non-identifying case descriptions only.
+The one-time download is approximately 443 MB on Windows. No extra pip packages, GPU, API key or cloud provider. Search as usual, then click **Generate evidence comparison**. The LLM selects up to three canonical evidence IDs from a bounded set of retrieved observations; only server-owned passage text, heuristic context-matched features and provenance are displayed. No free-form medical claims. Phase 4B3 filters contradictory, historical, uncertain or other-experiencer matches; recognized clinical phrases may provide partial support. A bounded rule set cannot resolve every assertion, negation, temporal relationship or clinical synonym, and may reject valid evidence.  The local process has a 90-second timeout; it abstains or returns an explicit unavailable state on insufficient evidence, malformed selection or runtime failure. This is a conservative pilot, not validated clinical comparison or automated fact-checking. The app does not save queries, but prompt text is temporarily passed to the local child process and may be visible to OS process monitoring. Use fictional, non-identifying case descriptions only.
 
 If generation setup or inference fails, run the existing `python scripts/run_local.py --literature --semantic` command. Do not repeatedly download weights; a completed valid local file is reused. See [Phase 3 validation](docs/phase3-validation.md).
+
+## Retrieval quality and evaluation (Phase 4B3)
+
+The live hybrid ranker applies a small phrase-context adjustment and demotes pure explicit contradictions; raw BM25/BGE and the existing offline broad case ranker are retained. Existing federated requests, license/consent/privacy gates and models are unchanged. For both live and offline RAG, source evidence is screened before Qwen selection for matching assertion context, phrase coverage and explicit conflicts. Missing features are not inferred. The UI labels context matches as heuristic, not clinical equivalence. Exact live keyword phrases are still sent to the source APIs; the local context logic is not a remote retrieval expansion.
+
+The author-created diagnostic benchmark contains 12 hypothetical queries and 60 graded passage pairs across neurology, respiratory, cardiology, gastrointestinal and other scenarios, including two no-support pools. The earlier 36 known-target queries were used to compare the ranking adjustment with the existing offline ranker; the latter was retained to avoid a measured regression. Actual local LLM probes and the targeted real-source regression are documented in [Phase 4B3 validation](docs/phase4b3-validation.md). This is an engineering benchmark, not independent clinical accuracy or public-release approval.
+
+Optional reproduction (existing v2 evaluation data and local models required, no remote requests):
+
+```powershell
+.\.venv\Scripts\python.exe scripts/evaluate_context.py --llm --output data/casematch-evaluation-v2/context-local.json
+```
+
+The committed [synthetic benchmark](evaluation/context_benchmark.json) and [run results](evaluation/context-results.json) contain no new patient narrative or downloaded source text. No need to reproduce for regular application use. See [ADR 0014](docs/decisions/0014-contextual-evidence.md).
 
 ## Application checks
 

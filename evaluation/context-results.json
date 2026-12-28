@@ -1,0 +1,831 @@
+{
+  "benchmark_version": "phase4b3-synthetic-v1",
+  "benchmark_sha256": "a48c968028587af8af5b0dd10623e51dd59fddc682316e9f1f66478d38514c7e",
+  "prior_query_sha256": "912ad1ec606613924f3d88e4dbbf73b1bfd9338cc019d5ededc77c53878feefd",
+  "prior_manifest_sha256": "0df0198802280286d2e395c2bad3df5c13928605f188836bab7994e3c61d9410",
+  "model_spec_sha256": "73c1c3335da9fec12339c114c7406ee8009f180f598faf90af51d7a956cea886",
+  "scenario_count": 12,
+  "pair_count": 60,
+  "answerable_scenarios": 10,
+  "known_target_metrics": {
+    "development": {
+      "baseline": {
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "mrr_at_5": 1.0
+      },
+      "context": {
+        "hit_at_1": 0.833333,
+        "hit_at_3": 1.0,
+        "mrr_at_5": 0.916667
+      }
+    },
+    "held_out": {
+      "baseline": {
+        "hit_at_1": 0.933333,
+        "hit_at_3": 1.0,
+        "mrr_at_5": 0.966667
+      },
+      "context": {
+        "hit_at_1": 0.9,
+        "hit_at_3": 0.966667,
+        "mrr_at_5": 0.94
+      }
+    }
+  },
+  "known_target_rows": [
+    {
+      "id": "D01",
+      "split": "development",
+      "target": "PMC8050821",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "D02",
+      "split": "development",
+      "target": "PMC9912511",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "D03",
+      "split": "development",
+      "target": "PMC10652472",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "D04",
+      "split": "development",
+      "target": "PMC7989373",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "D05",
+      "split": "development",
+      "target": "PMC9801664",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "D06",
+      "split": "development",
+      "target": "PMC9703836",
+      "baseline": 1,
+      "context": 2
+    },
+    {
+      "id": "H01",
+      "split": "held_out",
+      "target": "PMC8050821",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H02",
+      "split": "held_out",
+      "target": "PMC6368713",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H03",
+      "split": "held_out",
+      "target": "PMC8607726",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H04",
+      "split": "held_out",
+      "target": "PMC8259381",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H05",
+      "split": "held_out",
+      "target": "PMC7453687",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H06",
+      "split": "held_out",
+      "target": "PMC10652472",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H07",
+      "split": "held_out",
+      "target": "PMC8443897",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H08",
+      "split": "held_out",
+      "target": "PMC7989373",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H09",
+      "split": "held_out",
+      "target": "PMC7988245",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H10",
+      "split": "held_out",
+      "target": "PMC9128202",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H11",
+      "split": "held_out",
+      "target": "PMC11264578",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H12",
+      "split": "held_out",
+      "target": "PMC9461131",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H13",
+      "split": "held_out",
+      "target": "PMC9801664",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H14",
+      "split": "held_out",
+      "target": "PMC9912511",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H15",
+      "split": "held_out",
+      "target": "PMC10286368",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H16",
+      "split": "held_out",
+      "target": "PMC9166352",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H17",
+      "split": "held_out",
+      "target": "PMC8895667",
+      "baseline": 1,
+      "context": 5
+    },
+    {
+      "id": "H18",
+      "split": "held_out",
+      "target": "PMC7414988",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H19",
+      "split": "held_out",
+      "target": "PMC9703836",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H20",
+      "split": "held_out",
+      "target": "PMC9762102",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H21",
+      "split": "held_out",
+      "target": "PMC10580508",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H22",
+      "split": "held_out",
+      "target": "PMC8050821",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H23",
+      "split": "held_out",
+      "target": "PMC9912511",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H24",
+      "split": "held_out",
+      "target": "PMC7989373",
+      "baseline": 2,
+      "context": 2
+    },
+    {
+      "id": "H25",
+      "split": "held_out",
+      "target": "PMC8443897",
+      "baseline": 2,
+      "context": 2
+    },
+    {
+      "id": "H26",
+      "split": "held_out",
+      "target": "PMC10652472",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H27",
+      "split": "held_out",
+      "target": "PMC9128202",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H28",
+      "split": "held_out",
+      "target": "PMC10286368",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H29",
+      "split": "held_out",
+      "target": "PMC9762102",
+      "baseline": 1,
+      "context": 1
+    },
+    {
+      "id": "H30",
+      "split": "held_out",
+      "target": "PMC7414988",
+      "baseline": 1,
+      "context": 1
+    }
+  ],
+  "ranking_metrics": {
+    "baseline": {
+      "hit_at_1": 0.4,
+      "mrr_at_3": 0.566667,
+      "ndcg_at_3": 0.506559
+    },
+    "context": {
+      "hit_at_1": 0.9,
+      "mrr_at_3": 0.933333,
+      "ndcg_at_3": 0.920329
+    }
+  },
+  "eligibility_metrics": {
+    "baseline": {
+      "tp": 9,
+      "fp": 24,
+      "fn": 11,
+      "tn": 16,
+      "precision": 0.272727,
+      "recall": 0.45
+    },
+    "context": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 0,
+      "tn": 40,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "no_support_correct_abstentions": {
+    "baseline": 0,
+    "context": 2
+  },
+  "synthetic_rows": [
+    {
+      "id": "auditory-history",
+      "domain": "neurology",
+      "grades": [
+        0,
+        1,
+        2,
+        0,
+        0
+      ],
+      "methods": {
+        "baseline": {
+          "order": [
+            "C",
+            "D",
+            "B",
+            "A",
+            "E"
+          ],
+          "accepted": [
+            "C",
+            "D"
+          ]
+        },
+        "context": {
+          "order": [
+            "C",
+            "B",
+            "D",
+            "A",
+            "E"
+          ],
+          "accepted": [
+            "B",
+            "C"
+          ]
+        }
+      }
+    },
+    {
+      "id": "respiratory-negation",
+      "domain": "respiratory",
+      "grades": [
+        0,
+        2,
+        1,
+        0,
+        0
+      ],
+      "methods": {
+        "baseline": {
+          "order": [
+            "B",
+            "A",
+            "D",
+            "C",
+            "E"
+          ],
+          "accepted": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "context": {
+          "order": [
+            "B",
+            "C",
+            "E",
+            "D",
+            "A"
+          ],
+          "accepted": [
+            "B",
+            "C"
+          ]
+        }
+      }
+    },
+    {
+      "id": "explicit-absence",
+      "domain": "respiratory",
+      "grades": [
+        0,
+        2,
+        1,
+        0,
+        0
+      ],
+      "methods": {
+        "baseline": {
+          "order": [
+            "D",
+            "E",
+            "A",
+            "B",
+            "C"
+          ],
+          "accepted": [
+            "A",
+            "D",
+            "E"
+          ]
+        },
+        "context": {
+          "order": [
+            "B",
+            "E",
+            "D",
+            "A",
+            "C"
+          ],
+          "accepted": [
+            "B",
+            "C"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cardiac-uncertainty",
+      "domain": "cardiology",
+      "grades": [
+        0,
+        2,
+        1,
+        0,
+        0
+      ],
+      "methods": {
+        "baseline": {
+          "order": [
+            "A",
+            "E",
+            "B",
+            "D",
+            "C"
+          ],
+          "accepted": [
+            "A",
+            "B",
+            "E"
+          ]
+        },
+        "context": {
+          "order": [
+            "B",
+            "A",
+            "C",
+            "D",
+            "E"
+          ],
+          "accepted": [
+            "B",
+            "C"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gastro-history",
+      "domain": "gastroenterology",
+      "grades": [
+        0,
+        2,
+        1,
+        0,
+        0
+      ],
+      "methods": {
+        "baseline": {
+          "order": [
+            "A",
+            "C",
+            "D",
+            "B",
+            "E"
+          ],
+          "accepted": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "context": {
+          "order": [
+            "B",
+            "C",
+            "A",
+            "E",
+            "D"
+          ],
+          "accepted": [
+            "B",
+            "C"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ocular-phrase",
+      "domain": "neurology",
+      "grades": [
+        0,
+        2,
+        1,
+        0,
+        0
+      ],
+      "methods": {
+        "baseline": {
+          "order": [
+            "D",
+            "C",
+            "B",
+            "A",
+            "E"
+          ],
+          "accepted": [
+            "D"
+          ]
+        },
+        "context": {
+          "order": [
+            "B",
+            "C",
+            "D",
+            "E",
+            "A"
+          ],
+          "accepted": [
+            "B",
+            "C"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nonpatient",
+      "domain": "dermatology",
+      "grades": [
+        0,
+        2,
+        1,
+        0,
+        0
+      ],
+      "methods": {
+        "baseline": {
+          "order": [
+            "B",
+            "C",
+            "D",
+            "A",
+            "E"
+          ],
+          "accepted": [
+            "A",
+            "B",
+            "D"
+          ]
+        },
+        "context": {
+          "order": [
+            "B",
+            "C",
+            "A",
+            "E",
+            "D"
+          ],
+          "accepted": [
+            "B",
+            "C"
+          ]
+        }
+      }
+    },
+    {
+      "id": "compound-cue",
+      "domain": "cardiology",
+      "grades": [
+        0,
+        2,
+        1,
+        0,
+        0
+      ],
+      "methods": {
+        "baseline": {
+          "order": [
+            "A",
+            "D",
+            "C",
+            "B",
+            "E"
+          ],
+          "accepted": [
+            "A",
+            "C",
+            "D"
+          ]
+        },
+        "context": {
+          "order": [
+            "B",
+            "C",
+            "E",
+            "D",
+            "A"
+          ],
+          "accepted": [
+            "B",
+            "C"
+          ]
+        }
+      }
+    },
+    {
+      "id": "swallowing",
+      "domain": "neurology",
+      "grades": [
+        2,
+        0,
+        1,
+        0,
+        0
+      ],
+      "methods": {
+        "baseline": {
+          "order": [
+            "D",
+            "E",
+            "B",
+            "A",
+            "C"
+          ],
+          "accepted": [
+            "E"
+          ]
+        },
+        "context": {
+          "order": [
+            "D",
+            "E",
+            "A",
+            "C",
+            "B"
+          ],
+          "accepted": [
+            "A",
+            "C"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cough-negative-only",
+      "domain": "respiratory",
+      "grades": [
+        0,
+        2,
+        1,
+        0,
+        0
+      ],
+      "methods": {
+        "baseline": {
+          "order": [
+            "B",
+            "A",
+            "C",
+            "D",
+            "E"
+          ],
+          "accepted": [
+            "A",
+            "B",
+            "D"
+          ]
+        },
+        "context": {
+          "order": [
+            "B",
+            "C",
+            "E",
+            "D",
+            "A"
+          ],
+          "accepted": [
+            "B",
+            "C"
+          ]
+        }
+      }
+    },
+    {
+      "id": "absent-only-pool",
+      "domain": "respiratory",
+      "grades": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "methods": {
+        "baseline": {
+          "order": [
+            "B",
+            "D",
+            "A",
+            "E",
+            "C"
+          ],
+          "accepted": [
+            "A",
+            "B",
+            "D"
+          ]
+        },
+        "context": {
+          "order": [
+            "B",
+            "E",
+            "D",
+            "C",
+            "A"
+          ],
+          "accepted": []
+        }
+      }
+    },
+    {
+      "id": "unrelated-pool",
+      "domain": "musculoskeletal",
+      "grades": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "methods": {
+        "baseline": {
+          "order": [
+            "C",
+            "E",
+            "D",
+            "A",
+            "B"
+          ],
+          "accepted": [
+            "C",
+            "D",
+            "E"
+          ]
+        },
+        "context": {
+          "order": [
+            "E",
+            "D",
+            "A",
+            "B",
+            "C"
+          ],
+          "accepted": []
+        }
+      }
+    }
+  ],
+  "seconds": 6.689,
+  "limitations": "Author-created synthetic challenge cases, not independent/clinical validation. Prior target queries are source-known and query-disjoint only; non-target records unjudged. Eligibility is candidate gating, not LLM citation precision. No generalized live-relevance claim.",
+  "actual_llm_probes": [
+    {
+      "id": "auditory-history",
+      "state": "grounded",
+      "citations": [
+        "C",
+        "B"
+      ],
+      "selected_grades": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "explicit-absence",
+      "state": "grounded",
+      "citations": [
+        "B",
+        "C"
+      ],
+      "selected_grades": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "unrelated-pool",
+      "state": "abstained",
+      "citations": [],
+      "selected_grades": []
+    }
+  ]
+}
