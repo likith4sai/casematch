@@ -112,6 +112,10 @@ The committed [synthetic benchmark](evaluation/context_benchmark.json) and [run 
 
 The compact interface keeps publication results, selected titles, screening consent, source holds and citations in one workspace. On small screens, the review action moves keyboard focus to the screening panel. Query or ranking edits clear stale results. Local browser protections reject cross-origin API requests, restrict loaded resources, prevent framing and disable forwarded-address trust in the launcher. They are not public authentication or deployment security. No changes to retrieval, models, source checks or stored data. See [Phase 4C validation](docs/phase4c-validation.md) and [ADR 0015](docs/decisions/0015-research-workspace-release-protections.md).
 
+## External retrieval benchmark (F1)
+
+[Development measurements and optional reproduction](docs/f1-benchmark.md) · [Incremental architecture](docs/decisions/0016-flagship-benchmark.md). A private research evaluator checks the 60,406-document R2MED PMC-Clinical corpus and compares BM25 with BGE and RRF on a fixed lexical shortlist. The test partition remains reserved. These documents are separate from the app's searchable corpus. No setup change is needed to run the app.
+
 ## Application checks
 
 From the root, after setup:

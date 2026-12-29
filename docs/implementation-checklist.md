@@ -29,3 +29,11 @@
 - [ ] Phase 5: free deployment after local acceptance, public data reuse and privacy review, no secrets, quota/abuse controls. No publication without authorization.
 
 Old pilot tests/checkpoints are historical and not required for the restart. No publicly approved clinical corpus or deployment yet. No clinical accuracy claims.
+
+## Flagship research
+- [x] F0 research and feasible component shortlist.
+- [x] F1 benchmark integrity, frozen grouped splits, development retrieval baselines and incremental design.
+- [ ] F2 feature extraction and separately labeled feature tests.
+- [ ] F3 candidate recall experiments before reranker adoption.
+- [ ] F4 grounded feature comparison and independent support judgments.
+- [ ] F5 one frozen evaluation on the reserved test set. Keep independent clinical and deployment approval separate.
