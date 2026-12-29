@@ -38,3 +38,7 @@ The dependency-free checks need Node 24.x, Python 3.12.x, npm and Git. The initi
 These are local integrity checks, not evidence of a Cloudflare deployment or Kaggle checkpoint recovery. See the test plan for the live gates.
 
 Source licensing for the project itself is undecided; do not publish the repository until the owner chooses a license and checks third-party notices.
+
+## Development status
+
+CaseMatch flagship development is progressing on the restart/local-first branch. Public deployment and final validation are pending.
