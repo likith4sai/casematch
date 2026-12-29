@@ -24,11 +24,15 @@ def main():
     parser.add_argument("--setup-rag", action="store_true", help="Download the pinned local CPU model and runtime once.")
     parser.add_argument("--rag", action="store_true", help="Enable local evidence comparison.")
     parser.add_argument("--live", action="store_true", help="Enable opt-in live metadata discovery (local only).")
+    parser.add_argument("--private", action="store_true", help="Separate in-memory fictional report workspace on port 8001.")
     args = parser.parse_args()
+    if args.private and any((args.literature,args.live,args.rag,args.setup,args.setup_ml,args.setup_rag)):
+        parser.error("--private must run separately. Install dependencies and models before opening it.")
+    port = "8001" if args.private else "8000"
     os.environ["CASEMATCH_LIVE"] = "1" if args.live else "0"
     os.environ["CASEMATCH_RAG"] = "1" if args.rag or args.setup_rag else "0"
     os.environ["CASEMATCH_SEMANTIC"] = "1" if args.semantic or args.setup_ml else "0"
-    os.environ["CASEMATCH_CORPUS"] = "literature_preview" if args.literature else "fictional"
+    os.environ["CASEMATCH_CORPUS"] = "private_workspace" if args.private else ("literature_preview" if args.literature else "fictional")
     if not shutil.which(NPM):
         parser.error("Node 24 and npm are required.")
     if args.setup:
@@ -56,9 +60,9 @@ def main():
             parser.error("Literature corpus missing or invalid. Keep the private Phase 2A data release intact.")
     run(NPM, "--prefix", "apps/web", "run", "build")
     print("Mode: " + os.environ["CASEMATCH_CORPUS"] + " | Semantic requested: " + os.environ["CASEMATCH_SEMANTIC"] + " | RAG requested: " + os.environ["CASEMATCH_RAG"] + " | Live discovery: " + os.environ["CASEMATCH_LIVE"], flush=True)
-    print("CaseMatch: http://127.0.0.1:8000 (Ctrl+C to stop)", flush=True)
+    print(f"CaseMatch: http://127.0.0.1:{port} (Ctrl+C to stop)", flush=True)
     try:
-        run(PYTHON, "-m", "uvicorn", "apps.api.main:app", "--host", "127.0.0.1", "--port", "8000", "--no-access-log", "--no-proxy-headers")
+        run(PYTHON, "-m", "uvicorn", "apps.api.main:app", "--host", "127.0.0.1", "--port", port, "--no-access-log", "--no-proxy-headers")
     except KeyboardInterrupt:
         pass
 

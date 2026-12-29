@@ -157,3 +157,93 @@ footer { border-top: 1px solid var(--border); display: flex; justify-content: sp
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto!important; transition: none!important; } }
 .return-search { margin-top: 10px; }
+.feature-review { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 6px; font-size: 13px; overflow-wrap: anywhere; }
+.feature-review button { padding-left: 0; }
+.feature-review details { border-top: 1px solid var(--border); }
+.feature-review summary { cursor: pointer; padding: 10px 0; }
+.feature-review p { margin: 4px 0 10px; color: var(--muted); white-space: pre-wrap; }
+.feature-review mark { color: var(--deep); background: #cce9d9; font-weight: 650; }
+
+.finding-difference {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-inline-start: 3px solid #ac7117;
+  color: #593b11;
+  background: #fff8e9;
+  font-size: .92rem;
+  overflow-wrap: anywhere;
+}
+.match .finding-difference p { margin: 3px 0; color: inherit; }
+.finding-difference b { text-transform: capitalize; }
+.opposing-passage {
+  display: block;
+  margin-bottom: 6px;
+  color: #794b05;
+  font-size: .88rem;
+  font-weight: 650;
+}
+
+.report-picker { width: min(100%, 440px); min-width: 0; padding: 9px; font-size: 14px; background: white; color: inherit; border: 1px solid #afc3bc; border-radius: 5px; }
+.report-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 10px; font-size: 14px; margin: 12px 0; }
+.report-line strong { font-size: 12px; color: var(--green); }
+.evidence-map { margin: 12px 0; container-type: inline-size; }
+.evidence-map table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+.evidence-map th, .evidence-map td { border-block: 1px solid #dde6e1; padding: 10px 12px; vertical-align: top; }
+.evidence-map thead { background: #f4f7f6; color: var(--muted); font-size: 12px; }
+.evidence-map tbody th { width: 19%; }
+.evidence-map tbody th::first-letter { text-transform: uppercase; }
+.evidence-map td:nth-child(2) { width: 28%; }
+.observation + .observation { margin-top: 4px; }
+.passage-ref { font: inherit; font-weight: 650; font-size: 12px; color: var(--green); background: none; border: 0; padding: 2px 5px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.passage:focus { outline: 2px solid var(--green); outline-offset: 2px; background: #e6f5ef; }
+.relation { width: 18%; }
+.relation span { display: inline-block; padding: 2px 7px; border-radius: 3px; font-weight: 600; font-size: 12px; color: #4b5960; background: #eef1f3; }
+.relation .relation-shared, .relation .relation-both_absent { color: #115640; background: #e3f3e9; }
+.relation .relation-opposite, .relation .relation-different_side { color: #8e3829; background: #fceee9; }
+.relation .relation-context, .relation .relation-mixed { color: #705011; background: #faf2da; }
+.evidence-map .map-note { color: var(--muted); font-size: 12px; margin-top: 9px; }
+.case-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.selector-head { border-top: 1px solid var(--border); margin: 16px 0 0; padding-top: 15px; }
+.selector-head h3 { font-size: 16px; }
+.evidence-map caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@container (max-width: 680px) {
+  .evidence-map table, .evidence-map tbody { display: block; }
+  .evidence-map thead { position: absolute; clip-path: inset(50%); }
+  .evidence-map tr { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px; padding: 10px 0; border-top: 1px solid var(--border); }
+  .evidence-map tbody th, .evidence-map td, .evidence-map td:nth-child(2) { padding: 0; width: auto; border: 0; }
+  .evidence-map td[data-label] { grid-column: 1 / -1; display: grid; grid-template-columns: 37% 1fr; gap: 2px 6px; }
+  .evidence-map td[data-label]::before { content: attr(data-label); font-size: 12px; color: var(--muted); grid-row: 1 / span 8; }
+  .evidence-map td[data-label] > div { grid-column: 2; }
+  .relation { grid-area: 1 / 2; }
+}
+.selector-head > div:first-child { flex: 1 1 340px; }
+.selector-head .case-actions { gap: 9px; }
+.selector-head .evidence-button { padding: 10px 14px; font-size: 14px; }
+
+/* Session collection shares the research workspace's typography and borders. */
+.private-panel { margin-bottom: 16px; }
+.import-layout { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:20px; margin-top:14px; }
+.import-input input[type=file] { display:block; width:100%; padding:12px; border:1px solid var(--border); border-radius:5px; background:#f8faf9; font:inherit; }
+.import-input input[type=file]::file-selector-button { background:#fff; border:1px solid #c3d2cb; border-radius:4px; color:#1e4d3e; padding:7px 12px; margin-right:10px; cursor:pointer; }
+.import-input .consent { margin-top:10px; }
+.import-actions { margin-top:14px; gap:10px; }
+.private-boundary { background:#f2f7f5; border:1px solid #d9e4df; border-radius:5px; padding:16px; align-self:start; }
+.private-boundary h3 { font-size:15px; margin:0 0 8px; }
+.private-boundary p { margin:0 0 9px; font-size:13px; color:var(--muted); }
+.collection-list { border-top:1px solid var(--border); margin-top:16px; }
+.collection-row { display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid var(--border); padding:10px 0; }
+.collection-row:last-child {border-bottom:0;padding-bottom:0;}
+.collection-row div {min-width:0;overflow-wrap:anywhere;}
+.collection-row strong,.collection-row small {display:block;}
+.collection-row small,.empty-collection {color:var(--muted);font-size:13px;}
+.empty-collection {margin:12px 0 0;}
+.danger-text {color:#963d31;}
+@media(max-width:760px) { .import-layout {grid-template-columns:1fr;gap:12px;} }
+
+.unlock-main { max-width: 560px; margin: 6vh auto; }
+.unlock-panel { padding: 28px; }
+.unlock-panel h1 { font-size: 1.55rem; margin: 0 0 10px; }
+.unlock-panel p { margin: 10px 0 18px; }
+.access-input { display: block; width: 100%; border: 1px solid var(--border, #cdd8d3); padding: 12px; border-radius: 6px; font: inherit; margin: 6px 0 16px; }
+.unlock-panel .case-actions { justify-content: flex-end; }
+@media (max-width: 560px) { .unlock-main { margin: 22px auto; } .unlock-panel { padding: 18px; } }

@@ -1,6 +1,6 @@
 # CaseMatch — local clinical literature explorer
 
-CaseMatch is a research/education project intended for finding and comparing published clinical case reports with hybrid retrieval and evidence-grounded RAG. **Phase 4B3 adds assertion-aware evidence filtering, context-adjusted live ranking and a reproducible evaluation suite to the existing private source-screened RAG workflow:** no publicly approved clinical corpus, diagnosis or treatment functionality. Never enter patient-identifying information or actual patient records.
+CaseMatch is a local research prototype for finding published case reports with hybrid retrieval and comparing fictional descriptions with source passages. It supports private literature review and citation-grounded RAG. Never enter real patient information. The corpus is pending independent review. Do not use this tool for diagnosis or treatment.
 
 ## Run locally (Windows PowerShell)
 
@@ -17,6 +17,20 @@ python scripts/run_local.py
 ```
 
 Select a sample, confirm fictional/non-identifying input, search for matches and open a case's evidence. The default corpus is fictional and has no external citations. BM25 is lexical relevance, not a diagnosis or probability. The app does not persist search descriptions, but users must not enter private data. Do not expose the development server publicly.
+
+## Private case workspace (F6A/F6B)
+
+A separate local collection for importing and comparing your own **fictional, non-identifying** reports. It reuses the existing retrieval and source comparison pipeline without calling live literature providers or the Qwen subprocess.
+
+```powershell
+python scripts/run_local.py --private --semantic
+```
+
+Open **http://127.0.0.1:8001**. Enter the per-launch access code displayed in the terminal (do not share it). Load four fictional examples or import TXT (one report per file) / CSV (header `title,text`). Search the imported collection with BM25, semantic or hybrid retrieval, inspect exact source passages, and compare findings. Up to 50 reports and 600 passages. With no local model, omit `--semantic`. No new setup packages or downloads are required for the existing installation.
+
+Private search now withholds reports without a recognized compatible feature or with detected opposing polarity/side. Review withheld reports using the collection’s **View report** action. This limited vocabulary/wording gate may omit relevant reports. Remove individual reports, clear the collection, or **End session**. Reports and indexes remain in RAM. Fifteen minutes of inactivity, eight hours total, session end or server termination clears app references. Unlocking replaces the previous browser token; reload requires the terminal code. Original files remain unchanged. This is a single-owner loopback capability, not a hospital identity or patient-record system. No secure erasure, persistent storage, remote access or genuine patient data. The existing research-literature workspace remains on port 8000.
+
+See [F6A validation](docs/f6a-validation.md), [F6B validation](docs/f6b-validation.md) and [ADR 0023](docs/decisions/0023-private-access-and-supported-retrieval.md) for actual development measurements, limits and threat model. F5 historical results remain unchanged; reproduce at its original checkpoint, not with the F6B context rules.
 
 ## Private literature preview
 
@@ -90,7 +104,7 @@ Later starts:
 python scripts/run_local.py --literature --semantic --rag
 ```
 
-The one-time download is approximately 443 MB on Windows. No extra pip packages, GPU, API key or cloud provider. Search as usual, then click **Generate evidence comparison**. The LLM selects up to three canonical evidence IDs from a bounded set of retrieved observations; only server-owned passage text, heuristic context-matched features and provenance are displayed. No free-form medical claims. Phase 4B3 filters contradictory, historical, uncertain or other-experiencer matches; recognized clinical phrases may provide partial support. A bounded rule set cannot resolve every assertion, negation, temporal relationship or clinical synonym, and may reject valid evidence.  The local process has a 90-second timeout; it abstains or returns an explicit unavailable state on insufficient evidence, malformed selection or runtime failure. This is a conservative pilot, not validated clinical comparison or automated fact-checking. The app does not save queries, but prompt text is temporarily passed to the local child process and may be visible to OS process monitoring. Use fictional, non-identifying case descriptions only.
+The one-time download is approximately 443 MB on Windows. No extra pip packages, GPU, API key or cloud provider. After an offline search, click **Select with Qwen**. The LLM selects up to three canonical evidence IDs from a bounded set of retrieved observations; only server-owned passage text, heuristic context-matched features and provenance are displayed. No free-form medical claims. Phase 4B3 filters contradictory, historical, uncertain or other-experiencer matches; recognized clinical phrases may provide partial support. A bounded rule set cannot resolve every assertion, negation, temporal relationship or clinical synonym, and may reject valid evidence.  The local process has a 90-second timeout; it abstains or returns an explicit unavailable state on insufficient evidence, malformed selection or runtime failure. This is a conservative pilot, not validated clinical comparison or automated fact-checking. The app does not save queries, but prompt text is temporarily passed to the local child process and may be visible to OS process monitoring. Use fictional, non-identifying case descriptions only.
 
 If generation setup or inference fails, run the existing `python scripts/run_local.py --literature --semantic` command. Do not repeatedly download weights; a completed valid local file is reused. See [Phase 3 validation](docs/phase3-validation.md).
 
@@ -115,6 +129,28 @@ The compact interface keeps publication results, selected titles, screening cons
 ## External retrieval benchmark (F1)
 
 [Development measurements and optional reproduction](docs/f1-benchmark.md) · [Incremental architecture](docs/decisions/0016-flagship-benchmark.md). A private research evaluator checks the 60,406-document R2MED PMC-Clinical corpus and compares BM25 with BGE and RRF on a fixed lexical shortlist. The test partition remains reserved. These documents are separate from the app's searchable corpus. No setup change is needed to run the app.
+
+## Local feature review (F2)
+
+In **Offline cases**, enter and confirm a fictional description, then choose **Review extracted features locally**. Expand a term to check its source wording. The preview does not submit a literature search or change ranking. [Measurements and limitations](docs/f2-validation.md) · [Decision](docs/decisions/0017-local-feature-review.md).
+
+## Candidate and passage retrieval (F3A)
+
+[Measured comparisons](docs/f3a-retrieval.md) · [Experiment plan](evaluation/f3a-plan.json) · [Decision](docs/decisions/0018-candidate-and-passage-retrieval.md). Development-only experiments compare independent candidate generation with later-passage scoring on fixed shortlists. The application and its installation are unchanged.
+
+## Offline conflict review (F3B)
+
+A **Possible conflict** notice identifies a passage that reports the opposite of a recognised symptom in a fictional query. For example, try “Sudden left-sided hearing loss for two days. No vertigo. History of migraine. MRI planned.” In the 21-report preview, inspect PMC9762102-E1. Such reports remain readable and are excluded from offline AI comparison. A missing warning never establishes agreement. No new installation is needed. [Development results](docs/f3b-results.md) · [Decision](docs/decisions/0019-offline-conflict-review.md).
+
+## Explainable comparison (F4)
+
+After an offline search, **Compare findings** shows what each report says about recognised features. Pick a report or follow an E-number to the exact passage. An explicit negative differs from an unmentioned finding. A shared finding can differ in duration, onset or side.
+
+**Show key passages** picks up to three passages across eligible reports without a generator. **Select with Qwen** runs the existing local selector on the same options. In live mode the comparison covers screened excerpts only. [Selection measurements and limitations](docs/f4-results.md) · [Decision](docs/decisions/0020-feature-evidence-alignment.md).
+
+## Frozen evaluation (F5)
+
+[Full measured results](docs/f5-results.md) · [Locked retrieval protocol](evaluation/f5-plan.json) · [Decision](docs/decisions/0021-frozen-evaluation.md). The 87 eligible reserved PMC-Clinical queries did not confirm the experimental BM25 + LSA / BGE best-two pipeline. F1 RRF achieved .1425 test nDCG@10 versus .1280 for the lead. The new fictional evidence challenge also exposed unsupported negative matches from undocumented findings. The working F4 application and existing safety boundaries remain unchanged. The test split is closed to tuning. Private document ingestion is a separate proposed F6A feature; clinical record handling is not authorized by these experiments.
 
 ## Application checks
 

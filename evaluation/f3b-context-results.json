@@ -1,0 +1,22 @@
+{
+  "queries": 24,
+  "conflict_first": {
+    "original": 12,
+    "reviewed": 0
+  },
+  "opposites_flagged": 24,
+  "compatible_flagged": 0,
+  "pair_review_mean_ms": 0.4666,
+  "source_sha256": "fe74d6edf98c7bc0a188596e41a5aec6c27040c4dd129470857394852b77667b",
+  "v2_n": 6,
+  "pilot": {
+    "baseline": {
+      "hit1": 1.0,
+      "mrr5": 1.0
+    },
+    "reviewed": {
+      "hit1": 1.0,
+      "mrr5": 1.0
+    }
+  }
+}

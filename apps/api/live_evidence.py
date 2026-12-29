@@ -17,6 +17,7 @@ from .live import ProviderError, DynamicDense, valid_id, PMC, ID, doi_id
 from .corpus import Evidence
 from .retrieval import RetrievalEngine
 from .rag import comparison
+from .alignment import align, features_by_name
 from .context import query_context, inspect
 
 MAX_ARTICLES = 2
@@ -229,8 +230,9 @@ def live_comparison(service, search_id, pmids, dense, llm):
                                  context_documents=[tuple(p.text for p in c.evidence) for c in cases])
         corpus = SimpleNamespace(cases=cases, release_id="live-private-preview", corpus_kind="live_private_preview", kind="live_private_preview")
         result.update(comparison(query, method, engine, corpus, llm, profile))
+        wanted = features_by_name(query)
         result["observations"] = [{"case_id":case.id,"title":case.title,"source":case.source.model_dump(),
-                                    "evidence":[p.model_dump() for p in case.evidence]} for case in cases]
+                                    "alignment":align(wanted, case.evidence), "evidence":[p.model_dump() for p in case.evidence]} for case in cases]
         return result
     finally:
         service.admission.release()

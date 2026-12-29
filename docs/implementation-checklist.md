@@ -33,7 +33,18 @@ Old pilot tests/checkpoints are historical and not required for the restart. No 
 ## Flagship research
 - [x] F0 research and feasible component shortlist.
 - [x] F1 benchmark integrity, frozen grouped splits, development retrieval baselines and incremental design.
-- [ ] F2 feature extraction and separately labeled feature tests.
-- [ ] F3 candidate recall experiments before reranker adoption.
-- [ ] F4 grounded feature comparison and independent support judgments.
-- [ ] F5 one frozen evaluation on the reserved test set. Keep independent clinical and deployment approval separate.
+- [x] F2 local feature preview, separate synthetic tests and external negation comparison.
+- [x] F3A [development candidate recall and passage comparison](f3a-retrieval.md) against frozen F1. No application ranking change.
+- [x] F3B [fixed-pool MedCPT evaluation and offline conflict review](f3b-results.md). MedCPT remains experimental.
+- [ ] Independent context judgments beyond the authored contrasts, including mixed timing and missed findings. Reassess before wider use.
+- [x] F4 [passage-linked comparison and synthetic support evaluation](f4-results.md) with local rules and optional Qwen.
+- [ ] Independent human support judgments on unseen passages, including contradictions and partial coverage.
+- [x] F5 [frozen evaluation](f5-results.md) on 87 eligible reserved queries and 18 fresh fictional scenarios. Research lead did not generalize; keep application unchanged.
+- [x] F6B targeted documentation-vs-negative/history fixes and private alias/support gate evaluated on fresh authored development contrasts. F5 not replayed.
+- [ ] Independent clinical-context and retrieval evaluation; published candidate recall limitations and complex context remain unresolved.
+- [x] F6A [fictional, in-memory private session workspace](f6a-validation.md), local TXT/CSV import, passage retrieval, comparison and deletion. Separate loopback process; live and Qwen disabled.
+- [x] F6A owner Windows sample import, actual hybrid retrieval and findings map confirmed. Owner deletion not shown.
+- [x] F6B [local access, expiry, lifecycle and supported retrieval](f6b-validation.md); actual development inference, 120 regression tests and browser workflow.
+- [ ] F6B owner Windows smoke; independent privacy/security review and clinical validation before considering sensitive records. No real patient data allowed.
+- [ ] F7 deployment feasibility for fictional/public-approved research mode only; keep private workspace local.
+- [ ] Independent evaluation of F2 on larger, unseen annotation sets and owner browser acceptance before using extracted features in ranking.

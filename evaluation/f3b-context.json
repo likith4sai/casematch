@@ -1,0 +1,17 @@
+{
+  "description": "Authored hypothetical contrast pairs. Each row gives the anchor, query feature and report wording. Generate one affirmed and one negated query per row. Each has a matching case and its explicit opposite. These tests do not measure clinical utility.",
+  "pairs": [
+    ["Hearing loss", "vertigo", "spinning sensation"],
+    ["Headache", "vomiting", "emesis"],
+    ["Chest pain", "dyspnea", "breathlessness"],
+    ["Cough", "fever", "fever"],
+    ["Nausea", "abdominal pain", "belly pain"],
+    ["Palpitations", "syncope", "fainting"],
+    ["Tinnitus", "hearing loss", "hearing impairment"],
+    ["Dizziness", "diplopia", "double vision"],
+    ["Chest tightness", "wheezing", "wheezing"],
+    ["Fatigue", "dysphagia", "difficulty swallowing"],
+    ["Rash", "headache", "headache"],
+    ["Gait disturbance", "arm weakness", "upper limb weakness"]
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "description": "Project-authored expected query features for acceptable passages in the frozen synthetic challenge. Other passage IDs receive no selection credit, including mixed contradictions. No independent clinical review.",
+  "expected": {
+    "auditory-history": {"B":["vertigo"],"C":["hearing loss","vertigo"]},
+    "respiratory-negation": {"B":["fever","productive cough"],"C":["productive cough"]},
+    "explicit-absence": {"B":["no fever","dyspnea"],"C":["dyspnea"]},
+    "cardiac-uncertainty": {"B":["syncope","aortic stenosis"],"C":["syncope"]},
+    "gastro-history": {"B":["abdominal pain","vomiting"],"C":["abdominal pain"]},
+    "ocular-phrase": {"B":["diplopia","arm weakness"],"C":["diplopia"]},
+    "nonpatient": {"B":["target lesions","fever"],"C":["target lesions"]},
+    "compound-cue": {"B":["chest pain","dyspnea"],"C":["chest pain"]},
+    "swallowing": {"A":["dysphagia","vomiting"],"C":["dysphagia"]},
+    "cough-negative-only": {"B":["dry cough","wheezing"],"C":["dry cough"]},
+    "absent-only-pool": {},
+    "unrelated-pool": {}
+  }
+}

@@ -1,0 +1,45 @@
+# Synthetic English challenge v1. [surface|canonical|state|onset|duration|side]. Empty canonical defaults to lowercase surface. Optional slots are verbatim.
+Sudden left [hearing loss||present|Sudden|two days|left] for two days, without [vertigo||absent].
+No [fever||absent] or [wheezing||absent], but [dry cough||present||five days] for five days.
+His mother had [asthma||other]. He developed [shortness of breath|dyspnea|present].
+History of [syncope||historical]; now [near-fainting|presyncope|present].
+[Pleural effusion||uncertain] could not be excluded on [CT||performed].
+[Chest pain||absent] and [dyspnea||absent] were absent.
+No change in [headache||present]; denies [vomiting||absent].
+Possible [pulmonary embolism||uncertain]. [CT angiography||planned] requested.
+An [ECG||performed] was normal; the [MRI||planned] is scheduled.
+No [chest X-ray||not_performed] was performed.
+The [blood culture||performed] was negative. [Fever||present] persists.
+Progressive bilateral [hearing impairment|hearing loss|present|Progressive|3 weeks|bilateral] for 3 weeks.
+A two-day history of [abdominal pain||present||two-day] and [nausea||present].
+Prior [diabetes||historical] and [hypertension||historical]. Denies [chest discomfort|chest pain|absent].
+Abrupt right-sided [arm weakness||present|Abrupt|20 minutes|right-sided] lasting 20 minutes.
+No history of [hearing loss||historical_absent]; sudden [vertigo||present|sudden] began today.
+[Headache||present] with [double vision|diplopia|present]. Father had [migraine||other].
+A [brain MRI|mri|performed] showed no [infarction||absent].
+[ECG||mentioned] and [echocardiogram||mentioned].
+The patient is afebrile and comfortable.
+[CT||performed] showed a left [pleural effusion||present|||left] without [pneumothorax||absent].
+[Wheezing||present] improved, but [cough||present] continued.
+Cannot rule out [pneumonia||uncertain] despite absent [fever||absent].
+[Dyspnoea|dyspnea|present||six hours] for six hours. [Chest pain||absent] denied.
+A remote episode of [dysphagia||historical]. New [vomiting||present|New].
+[Hearing loss||present|||right ear] in the right ear and [tinnitus||present|||left ear] in the left ear.
+[Syncope||uncertain] is suspected; [ECG||planned] pending.
+[Ground-glass opacities|ground glass|present] seen on [chest CT|ct|performed].
+[Nonproductive cough|dry cough|present||10 days] for 10 days. [Fever||absent] was not observed.
+[Palpitations||present] without [syncope||absent] or [chest pain||absent].
+The patient's sister had [vertigo||other], whereas the patient had [imbalance||present].
+[CT||not_performed] was deferred. [MRI||performed] demonstrated [pleural fluid|pleural effusion|present].
+Gradual [abdominal swelling|abdominal distension|present|Gradual|four months] over four months.
+[Vertigo||absent] was ruled out, then [vertigo||present] developed.
+[Chest pain||uncertain] cannot be ruled out. No [dyspnea||absent].
+Three weeks of [fatigue||present||Three weeks], followed by acute [fever||present|acute].
+[Presyncope||present] without frank [syncope||absent].
+The [biopsy||planned] was recommended after the [ultrasound||performed] showed [ascites||present].
+[Headache||present||2 hours] for 2 hours and [wheezing||present||three days] for three days.
+There was no evidence of [aortic stenosis||absent] on [echocardiography|echocardiogram|performed].
+[Chest pain||present] began yesterday. Prior [chest pain||historical] was milder.
+Neither [nausea||absent] nor [vomiting||absent] was reported.
+The word feverishness is not a measured temperature.
+A family member arranged a taxi for tomorrow.

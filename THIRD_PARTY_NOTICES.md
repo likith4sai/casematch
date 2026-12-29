@@ -44,3 +44,39 @@ No new third-party dependencies, model files or copied code. The official [PMC O
 ## F1 evaluation sources
 
 Xiangxu Zhang, Lei Li, Zheng Liu and Xiao Zhou, [R2MED: A Benchmark for Reasoning-Driven Medical Retrieval](https://aclanthology.org/2026.emnlp-main.2138/), EMNLP 2026. [PMC-Clinical](https://huggingface.co/datasets/R2MED/PMC-Clinical/tree/812829522f7eaa407ef82b96717be85788a50f7e) card lists [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its upstream [PMC-Patients](https://huggingface.co/datasets/zhengyun21/PMC-Patients) source lists [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), also identified in the R2MED paper. Respect those upstream conditions. CaseMatch generated its own query grouping, alternate same-publication exclusion and aggregate results. No upstream narratives, answer text, relevance lists or model weights are bundled. For any adapted dataset material in the split metadata, retain attribution and apply CC BY-NC-SA 4.0. This is separate from any software license. Private research evaluation only pending further rights review.
+
+## F2 feature evaluation
+
+External test examples adapted from [negspacy build_med_docs](https://github.com/jenojp/negspacy/blob/d5f322450b60f07ec9d93dbcb01f4ab6113740b3/tests/test_scispacy_dep.py). Medical target spans and binary labels retained. Cue-only, subject/verb and commented targets excluded. [License](https://github.com/jenojp/negspacy/blob/d5f322450b60f07ec9d93dbcb01f4ab6113740b3/LICENSE) follows.
+
+MIT License
+
+Copyright (c) 2019 Jeno Pizarro
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+[medspaCy](https://github.com/medspacy/medspacy) 1.3.1 and spaCy 3.8.21 were used in an isolated comparison environment only. No dependency, model, or terminology resources from these packages are distributed.
+
+## F3A optional research environment
+
+The unlabelled-corpus comparison used [scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.TruncatedSVD.html) 1.8.0, [NumPy](https://numpy.org/) 2.3.5, [SciPy](https://scipy.org/) 1.17.0, joblib 1.5.3 and threadpoolctl 3.6.0. These projects use BSD-style licenses. See their distributions for bundled third-party terms. No library binaries, fitted vectors, data or neural weights are distributed. The earlier R2MED and BGE notices apply.
+
+## F3B evaluation only
+
+Jin et al., [MedCPT](https://pmc.ncbi.nlm.nih.gov/articles/PMC10627406/), Bioinformatics (2023). The [NCBI model card](https://huggingface.co/ncbi/MedCPT-Cross-Encoder/tree/71caf65d4927987813984f54c284405a13fcca49) labels the model public domain. The linked LICENSE file was empty. The [third-party Q8 ONNX export](https://huggingface.co/datagodzilla/MedCPT-Cross-Encoder-ONNX/tree/df98c9787f19058d557407b362beff54e608c0b0) points to the NCBI terms. Used privately for research only. No conversion code, tokenizer or model parameters are redistributed. R2MED restrictions in the F1 notice still apply.

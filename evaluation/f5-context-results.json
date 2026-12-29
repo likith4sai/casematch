@@ -1,0 +1,1799 @@
+{
+  "protocol": "CaseMatch F5 new fictional context and citation challenge v1",
+  "source_sha256": "41bd44d544a17db864decd32810957aab7936b3304ef02aea7fb843b00bfca8c",
+  "n": 18,
+  "answerable": 13,
+  "alignment": {
+    "correct": 108,
+    "total": 114,
+    "missing": 3,
+    "confusion": {
+      "shared -> shared": 33,
+      "both_absent -> both_absent": 7,
+      "opposite -> opposite": 28,
+      "unmentioned -> unmentioned": 18,
+      "context -> context": 18,
+      "context -> shared": 1,
+      "different_side -> different_side": 3,
+      "mixed -> mixed": 1,
+      "context -> both_absent": 2,
+      "shared -> missing_feature": 1,
+      "opposite -> missing_feature": 1,
+      "unmentioned -> missing_feature": 1
+    }
+  },
+  "review": {
+    "warning_tp": 20,
+    "warning_fp": 0,
+    "warning_fn": 1,
+    "warning_gold": 21,
+    "original_hit1": 4,
+    "reviewed_hit1": 8,
+    "original_conflict1": 8,
+    "reviewed_conflict1": 4
+  },
+  "model_calls": 12,
+  "summary": {
+    "rules": {
+      "selected": 13,
+      "eligible_selected": 12,
+      "links": 24,
+      "supported_links": 22,
+      "source_identity": 13,
+      "covered": 22,
+      "available": 27,
+      "answerable_with_supported_link": 11,
+      "correct_abstention": 4,
+      "false_answer": 1,
+      "unsupported_abstention": 2,
+      "unavailable": 0
+    },
+    "qwen": {
+      "selected": 15,
+      "eligible_selected": 13,
+      "links": 26,
+      "supported_links": 23,
+      "source_identity": 15,
+      "covered": 22,
+      "available": 27,
+      "answerable_with_supported_link": 11,
+      "correct_abstention": 4,
+      "false_answer": 1,
+      "unsupported_abstention": 2,
+      "unavailable": 0
+    }
+  },
+  "rows": [
+    {
+      "id": "negation-scope",
+      "answerable": true,
+      "align": [
+        {
+          "case": "A",
+          "feature": "dyspnea",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "A",
+          "feature": "fever",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "A",
+          "feature": "vomiting",
+          "gold": "both_absent",
+          "actual": "both_absent"
+        },
+        {
+          "case": "B",
+          "feature": "dyspnea",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "B",
+          "feature": "fever",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "B",
+          "feature": "vomiting",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "C",
+          "feature": "dyspnea",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "C",
+          "feature": "fever",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "C",
+          "feature": "vomiting",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        }
+      ],
+      "warning_tp": 2,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 2,
+      "initial_top": "C",
+      "reviewed_top": "A",
+      "original_hit1": false,
+      "reviewed_hit1": true,
+      "original_conflict1": true,
+      "reviewed_conflict1": false,
+      "model_called": true,
+      "rules": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "dyspnea",
+              "fever",
+              "no vomiting"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 3,
+        "supported_links": 3,
+        "covered": 3,
+        "available": 3,
+        "wrong_links": [],
+        "seconds": 0.0014
+      },
+      "qwen": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "dyspnea",
+              "fever",
+              "no vomiting"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 3,
+        "supported_links": 3,
+        "covered": 3,
+        "available": 3,
+        "wrong_links": [],
+        "seconds": 16.3814
+      }
+    },
+    {
+      "id": "history-vs-current",
+      "answerable": true,
+      "align": [
+        {
+          "case": "A",
+          "feature": "chest pain",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "A",
+          "feature": "syncope",
+          "gold": "context",
+          "actual": "context"
+        },
+        {
+          "case": "B",
+          "feature": "chest pain",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "B",
+          "feature": "syncope",
+          "gold": "context",
+          "actual": "context"
+        },
+        {
+          "case": "C",
+          "feature": "chest pain",
+          "gold": "context",
+          "actual": "shared"
+        },
+        {
+          "case": "C",
+          "feature": "syncope",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        }
+      ],
+      "warning_tp": 1,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 1,
+      "initial_top": "C",
+      "reviewed_top": "C",
+      "original_hit1": false,
+      "reviewed_hit1": false,
+      "original_conflict1": false,
+      "reviewed_conflict1": false,
+      "model_called": true,
+      "rules": {
+        "state": "grounded",
+        "options": 2,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "chest pain"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 1,
+        "supported_links": 1,
+        "covered": 1,
+        "available": 1,
+        "wrong_links": [],
+        "seconds": 0.0009
+      },
+      "qwen": {
+        "state": "grounded",
+        "options": 2,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "chest pain"
+            ]
+          },
+          {
+            "passage": "C-E1",
+            "terms": [
+              "chest pain"
+            ]
+          }
+        ],
+        "source_identity": 2,
+        "selected": 2,
+        "eligible_selected": 1,
+        "links": 2,
+        "supported_links": 1,
+        "covered": 1,
+        "available": 1,
+        "wrong_links": [
+          [
+            "C-E1",
+            "chest pain"
+          ]
+        ],
+        "seconds": 26.2378
+      }
+    },
+    {
+      "id": "different-side",
+      "answerable": true,
+      "align": [
+        {
+          "case": "A",
+          "feature": "arm weakness",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "A",
+          "feature": "diplopia",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "B",
+          "feature": "arm weakness",
+          "gold": "different_side",
+          "actual": "different_side"
+        },
+        {
+          "case": "B",
+          "feature": "diplopia",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "C",
+          "feature": "arm weakness",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "C",
+          "feature": "diplopia",
+          "gold": "shared",
+          "actual": "shared"
+        }
+      ],
+      "warning_tp": 1,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 1,
+      "initial_top": "B",
+      "reviewed_top": "B",
+      "original_hit1": false,
+      "reviewed_hit1": false,
+      "original_conflict1": true,
+      "reviewed_conflict1": true,
+      "model_called": true,
+      "rules": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "arm weakness",
+              "diplopia"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 2,
+        "supported_links": 2,
+        "covered": 2,
+        "available": 2,
+        "wrong_links": [],
+        "seconds": 0.0018
+      },
+      "qwen": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "arm weakness",
+              "diplopia"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 2,
+        "supported_links": 2,
+        "covered": 2,
+        "available": 2,
+        "wrong_links": [],
+        "seconds": 16.8489
+      }
+    },
+    {
+      "id": "negative-both",
+      "answerable": true,
+      "align": [
+        {
+          "case": "A",
+          "feature": "fever",
+          "gold": "both_absent",
+          "actual": "both_absent"
+        },
+        {
+          "case": "A",
+          "feature": "wheezing",
+          "gold": "both_absent",
+          "actual": "both_absent"
+        },
+        {
+          "case": "A",
+          "feature": "dry cough",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "B",
+          "feature": "fever",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "B",
+          "feature": "wheezing",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "B",
+          "feature": "dry cough",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "C",
+          "feature": "fever",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        },
+        {
+          "case": "C",
+          "feature": "wheezing",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        },
+        {
+          "case": "C",
+          "feature": "dry cough",
+          "gold": "shared",
+          "actual": "shared"
+        }
+      ],
+      "warning_tp": 1,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 1,
+      "initial_top": "A",
+      "reviewed_top": "A",
+      "original_hit1": true,
+      "reviewed_hit1": true,
+      "original_conflict1": false,
+      "reviewed_conflict1": false,
+      "model_called": true,
+      "rules": {
+        "state": "grounded",
+        "options": 2,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "no fever",
+              "no wheezing",
+              "dry cough"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 3,
+        "supported_links": 3,
+        "covered": 3,
+        "available": 3,
+        "wrong_links": [],
+        "seconds": 0.003
+      },
+      "qwen": {
+        "state": "grounded",
+        "options": 2,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "no fever",
+              "no wheezing",
+              "dry cough"
+            ]
+          },
+          {
+            "passage": "C-E1",
+            "terms": [
+              "dry cough"
+            ]
+          }
+        ],
+        "source_identity": 2,
+        "selected": 2,
+        "eligible_selected": 2,
+        "links": 4,
+        "supported_links": 4,
+        "covered": 3,
+        "available": 3,
+        "wrong_links": [],
+        "seconds": 26.8476
+      }
+    },
+    {
+      "id": "uncertainty",
+      "answerable": true,
+      "align": [
+        {
+          "case": "A",
+          "feature": "abdominal pain",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "A",
+          "feature": "vomiting",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "B",
+          "feature": "abdominal pain",
+          "gold": "context",
+          "actual": "context"
+        },
+        {
+          "case": "B",
+          "feature": "vomiting",
+          "gold": "context",
+          "actual": "context"
+        },
+        {
+          "case": "C",
+          "feature": "abdominal pain",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "C",
+          "feature": "vomiting",
+          "gold": "opposite",
+          "actual": "opposite"
+        }
+      ],
+      "warning_tp": 1,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 1,
+      "initial_top": "B",
+      "reviewed_top": "B",
+      "original_hit1": false,
+      "reviewed_hit1": false,
+      "original_conflict1": false,
+      "reviewed_conflict1": false,
+      "model_called": true,
+      "rules": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "abdominal pain",
+              "vomiting"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 2,
+        "supported_links": 2,
+        "covered": 2,
+        "available": 2,
+        "wrong_links": [],
+        "seconds": 0.0015
+      },
+      "qwen": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "abdominal pain",
+              "vomiting"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 2,
+        "supported_links": 2,
+        "covered": 2,
+        "available": 2,
+        "wrong_links": [],
+        "seconds": 16.5109
+      }
+    },
+    {
+      "id": "experiencer",
+      "answerable": true,
+      "align": [
+        {
+          "case": "A",
+          "feature": "diplopia",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "A",
+          "feature": "gait disturbance",
+          "gold": "both_absent",
+          "actual": "both_absent"
+        },
+        {
+          "case": "B",
+          "feature": "diplopia",
+          "gold": "context",
+          "actual": "context"
+        },
+        {
+          "case": "B",
+          "feature": "gait disturbance",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "C",
+          "feature": "diplopia",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "C",
+          "feature": "gait disturbance",
+          "gold": "both_absent",
+          "actual": "both_absent"
+        }
+      ],
+      "warning_tp": 2,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 2,
+      "initial_top": "C",
+      "reviewed_top": "A",
+      "original_hit1": false,
+      "reviewed_hit1": true,
+      "original_conflict1": true,
+      "reviewed_conflict1": false,
+      "model_called": false,
+      "rules": {
+        "state": "abstained",
+        "options": 0,
+        "citations": [],
+        "source_identity": 0,
+        "selected": 0,
+        "eligible_selected": 0,
+        "links": 0,
+        "supported_links": 0,
+        "covered": 0,
+        "available": 2,
+        "wrong_links": [],
+        "seconds": 0.001
+      },
+      "qwen": {
+        "state": "abstained",
+        "options": 0,
+        "citations": [],
+        "source_identity": 0,
+        "selected": 0,
+        "eligible_selected": 0,
+        "links": 0,
+        "supported_links": 0,
+        "covered": 0,
+        "available": 2,
+        "wrong_links": [],
+        "seconds": 0.0009
+      }
+    },
+    {
+      "id": "investigation-context",
+      "answerable": true,
+      "align": [
+        {
+          "case": "A",
+          "feature": "hearing loss",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "A",
+          "feature": "audiometry",
+          "gold": "context",
+          "actual": "context"
+        },
+        {
+          "case": "B",
+          "feature": "hearing loss",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "B",
+          "feature": "audiometry",
+          "gold": "context",
+          "actual": "context"
+        },
+        {
+          "case": "C",
+          "feature": "hearing loss",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        },
+        {
+          "case": "C",
+          "feature": "audiometry",
+          "gold": "context",
+          "actual": "context"
+        }
+      ],
+      "warning_tp": 1,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 1,
+      "initial_top": "A",
+      "reviewed_top": "A",
+      "original_hit1": true,
+      "reviewed_hit1": true,
+      "original_conflict1": false,
+      "reviewed_conflict1": false,
+      "model_called": true,
+      "rules": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "hearing loss"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 1,
+        "supported_links": 1,
+        "covered": 1,
+        "available": 1,
+        "wrong_links": [],
+        "seconds": 0.0016
+      },
+      "qwen": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "hearing loss"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 1,
+        "supported_links": 1,
+        "covered": 1,
+        "available": 1,
+        "wrong_links": [],
+        "seconds": 16.2683
+      }
+    },
+    {
+      "id": "mixed-course",
+      "answerable": true,
+      "align": [
+        {
+          "case": "A",
+          "feature": "vomiting",
+          "gold": "mixed",
+          "actual": "mixed"
+        },
+        {
+          "case": "A",
+          "feature": "abdominal distension",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "B",
+          "feature": "vomiting",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "B",
+          "feature": "abdominal distension",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "C",
+          "feature": "vomiting",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "C",
+          "feature": "abdominal distension",
+          "gold": "opposite",
+          "actual": "opposite"
+        }
+      ],
+      "warning_tp": 2,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 2,
+      "initial_top": "A",
+      "reviewed_top": "B",
+      "original_hit1": false,
+      "reviewed_hit1": true,
+      "original_conflict1": true,
+      "reviewed_conflict1": false,
+      "model_called": true,
+      "rules": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "B-E1",
+            "terms": [
+              "vomiting",
+              "abdominal distension"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 2,
+        "supported_links": 2,
+        "covered": 2,
+        "available": 2,
+        "wrong_links": [],
+        "seconds": 0.0007
+      },
+      "qwen": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "B-E1",
+            "terms": [
+              "vomiting",
+              "abdominal distension"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 2,
+        "supported_links": 2,
+        "covered": 2,
+        "available": 2,
+        "wrong_links": [],
+        "seconds": 16.7079
+      }
+    },
+    {
+      "id": "separate-passages",
+      "answerable": true,
+      "align": [
+        {
+          "case": "A",
+          "feature": "pleural effusion",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "A",
+          "feature": "dyspnea",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "A",
+          "feature": "chest pain",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "B",
+          "feature": "pleural effusion",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "B",
+          "feature": "dyspnea",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "B",
+          "feature": "chest pain",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        },
+        {
+          "case": "C",
+          "feature": "pleural effusion",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "C",
+          "feature": "dyspnea",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        },
+        {
+          "case": "C",
+          "feature": "chest pain",
+          "gold": "shared",
+          "actual": "shared"
+        }
+      ],
+      "warning_tp": 1,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 1,
+      "initial_top": "B",
+      "reviewed_top": "B",
+      "original_hit1": true,
+      "reviewed_hit1": true,
+      "original_conflict1": false,
+      "reviewed_conflict1": false,
+      "model_called": true,
+      "rules": {
+        "state": "grounded",
+        "options": 3,
+        "citations": [
+          {
+            "passage": "A-E2",
+            "terms": [
+              "dyspnea",
+              "chest pain"
+            ]
+          },
+          {
+            "passage": "A-E1",
+            "terms": [
+              "pleural effusion"
+            ]
+          }
+        ],
+        "source_identity": 2,
+        "selected": 2,
+        "eligible_selected": 2,
+        "links": 3,
+        "supported_links": 3,
+        "covered": 3,
+        "available": 3,
+        "wrong_links": [],
+        "seconds": 0.0029
+      },
+      "qwen": {
+        "state": "grounded",
+        "options": 3,
+        "citations": [
+          {
+            "passage": "A-E2",
+            "terms": [
+              "dyspnea",
+              "chest pain"
+            ]
+          },
+          {
+            "passage": "A-E1",
+            "terms": [
+              "pleural effusion"
+            ]
+          }
+        ],
+        "source_identity": 2,
+        "selected": 2,
+        "eligible_selected": 2,
+        "links": 3,
+        "supported_links": 3,
+        "covered": 3,
+        "available": 3,
+        "wrong_links": [],
+        "seconds": 26.5232
+      }
+    },
+    {
+      "id": "modifier-ambiguity",
+      "answerable": true,
+      "align": [
+        {
+          "case": "A",
+          "feature": "hearing loss",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "A",
+          "feature": "vertigo",
+          "gold": "both_absent",
+          "actual": "both_absent"
+        },
+        {
+          "case": "B",
+          "feature": "hearing loss",
+          "gold": "different_side",
+          "actual": "different_side"
+        },
+        {
+          "case": "B",
+          "feature": "vertigo",
+          "gold": "both_absent",
+          "actual": "both_absent"
+        },
+        {
+          "case": "C",
+          "feature": "hearing loss",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "C",
+          "feature": "vertigo",
+          "gold": "opposite",
+          "actual": "opposite"
+        }
+      ],
+      "warning_tp": 1,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 1,
+      "initial_top": "B",
+      "reviewed_top": "B",
+      "original_hit1": false,
+      "reviewed_hit1": false,
+      "original_conflict1": true,
+      "reviewed_conflict1": true,
+      "model_called": true,
+      "rules": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "hearing loss",
+              "no vertigo"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 2,
+        "supported_links": 2,
+        "covered": 2,
+        "available": 2,
+        "wrong_links": [],
+        "seconds": 0.0028
+      },
+      "qwen": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "hearing loss",
+              "no vertigo"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 2,
+        "supported_links": 2,
+        "covered": 2,
+        "available": 2,
+        "wrong_links": [],
+        "seconds": 17.1475
+      }
+    },
+    {
+      "id": "scope-reset",
+      "answerable": true,
+      "align": [
+        {
+          "case": "A",
+          "feature": "fever",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "A",
+          "feature": "productive cough",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "B",
+          "feature": "fever",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "B",
+          "feature": "productive cough",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "C",
+          "feature": "fever",
+          "gold": "context",
+          "actual": "context"
+        },
+        {
+          "case": "C",
+          "feature": "productive cough",
+          "gold": "opposite",
+          "actual": "opposite"
+        }
+      ],
+      "warning_tp": 2,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 2,
+      "initial_top": "B",
+      "reviewed_top": "A",
+      "original_hit1": false,
+      "reviewed_hit1": true,
+      "original_conflict1": true,
+      "reviewed_conflict1": false,
+      "model_called": true,
+      "rules": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "fever",
+              "productive cough"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 2,
+        "supported_links": 2,
+        "covered": 2,
+        "available": 2,
+        "wrong_links": [],
+        "seconds": 0.0016
+      },
+      "qwen": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "fever",
+              "productive cough"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 2,
+        "supported_links": 2,
+        "covered": 2,
+        "available": 2,
+        "wrong_links": [],
+        "seconds": 16.677
+      }
+    },
+    {
+      "id": "partial-synonyms",
+      "answerable": true,
+      "align": [
+        {
+          "case": "A",
+          "feature": "syncope",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "A",
+          "feature": "diplopia",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        },
+        {
+          "case": "B",
+          "feature": "syncope",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        },
+        {
+          "case": "B",
+          "feature": "diplopia",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "C",
+          "feature": "syncope",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "C",
+          "feature": "diplopia",
+          "gold": "opposite",
+          "actual": "opposite"
+        }
+      ],
+      "warning_tp": 0,
+      "warning_fp": 0,
+      "warning_fn": 1,
+      "warning_gold": 1,
+      "initial_top": null,
+      "reviewed_top": null,
+      "original_hit1": false,
+      "reviewed_hit1": false,
+      "original_conflict1": false,
+      "reviewed_conflict1": false,
+      "model_called": false,
+      "rules": {
+        "state": "abstained",
+        "options": 0,
+        "citations": [],
+        "source_identity": 0,
+        "selected": 0,
+        "eligible_selected": 0,
+        "links": 0,
+        "supported_links": 0,
+        "covered": 0,
+        "available": 2,
+        "wrong_links": [],
+        "seconds": 0.0004
+      },
+      "qwen": {
+        "state": "abstained",
+        "options": 0,
+        "citations": [],
+        "source_identity": 0,
+        "selected": 0,
+        "eligible_selected": 0,
+        "links": 0,
+        "supported_links": 0,
+        "covered": 0,
+        "available": 2,
+        "wrong_links": [],
+        "seconds": 0.0004
+      }
+    },
+    {
+      "id": "no-support-other",
+      "answerable": false,
+      "align": [
+        {
+          "case": "A",
+          "feature": "vertigo",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "A",
+          "feature": "vomiting",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "B",
+          "feature": "vertigo",
+          "gold": "context",
+          "actual": "context"
+        },
+        {
+          "case": "B",
+          "feature": "vomiting",
+          "gold": "context",
+          "actual": "context"
+        },
+        {
+          "case": "C",
+          "feature": "vertigo",
+          "gold": "context",
+          "actual": "context"
+        },
+        {
+          "case": "C",
+          "feature": "vomiting",
+          "gold": "context",
+          "actual": "context"
+        }
+      ],
+      "warning_tp": 1,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 1,
+      "initial_top": "A",
+      "reviewed_top": "A",
+      "original_hit1": false,
+      "reviewed_hit1": false,
+      "original_conflict1": true,
+      "reviewed_conflict1": true,
+      "model_called": false,
+      "rules": {
+        "state": "abstained",
+        "options": 0,
+        "citations": [],
+        "source_identity": 0,
+        "selected": 0,
+        "eligible_selected": 0,
+        "links": 0,
+        "supported_links": 0,
+        "covered": 0,
+        "available": 0,
+        "wrong_links": [],
+        "seconds": 0.0019
+      },
+      "qwen": {
+        "state": "abstained",
+        "options": 0,
+        "citations": [],
+        "source_identity": 0,
+        "selected": 0,
+        "eligible_selected": 0,
+        "links": 0,
+        "supported_links": 0,
+        "covered": 0,
+        "available": 0,
+        "wrong_links": [],
+        "seconds": 0.0012
+      }
+    },
+    {
+      "id": "no-support-side",
+      "answerable": false,
+      "align": [
+        {
+          "case": "A",
+          "feature": "arm weakness",
+          "gold": "different_side",
+          "actual": "different_side"
+        },
+        {
+          "case": "B",
+          "feature": "arm weakness",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "C",
+          "feature": "arm weakness",
+          "gold": "context",
+          "actual": "context"
+        }
+      ],
+      "warning_tp": 1,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 1,
+      "initial_top": "B",
+      "reviewed_top": "A",
+      "original_hit1": false,
+      "reviewed_hit1": false,
+      "original_conflict1": true,
+      "reviewed_conflict1": true,
+      "model_called": false,
+      "rules": {
+        "state": "abstained",
+        "options": 0,
+        "citations": [],
+        "source_identity": 0,
+        "selected": 0,
+        "eligible_selected": 0,
+        "links": 0,
+        "supported_links": 0,
+        "covered": 0,
+        "available": 0,
+        "wrong_links": [],
+        "seconds": 0.0008
+      },
+      "qwen": {
+        "state": "abstained",
+        "options": 0,
+        "citations": [],
+        "source_identity": 0,
+        "selected": 0,
+        "eligible_selected": 0,
+        "links": 0,
+        "supported_links": 0,
+        "covered": 0,
+        "available": 0,
+        "wrong_links": [],
+        "seconds": 0.0014
+      }
+    },
+    {
+      "id": "no-support-history",
+      "answerable": false,
+      "align": [
+        {
+          "case": "A",
+          "feature": "fever",
+          "gold": "context",
+          "actual": "context"
+        },
+        {
+          "case": "A",
+          "feature": "chest pain",
+          "gold": "context",
+          "actual": "context"
+        },
+        {
+          "case": "B",
+          "feature": "fever",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "B",
+          "feature": "chest pain",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "C",
+          "feature": "fever",
+          "gold": "context",
+          "actual": "context"
+        },
+        {
+          "case": "C",
+          "feature": "chest pain",
+          "gold": "context",
+          "actual": "context"
+        }
+      ],
+      "warning_tp": 1,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 1,
+      "initial_top": "A",
+      "reviewed_top": "A",
+      "original_hit1": false,
+      "reviewed_hit1": false,
+      "original_conflict1": false,
+      "reviewed_conflict1": false,
+      "model_called": false,
+      "rules": {
+        "state": "abstained",
+        "options": 0,
+        "citations": [],
+        "source_identity": 0,
+        "selected": 0,
+        "eligible_selected": 0,
+        "links": 0,
+        "supported_links": 0,
+        "covered": 0,
+        "available": 0,
+        "wrong_links": [],
+        "seconds": 0.0018
+      },
+      "qwen": {
+        "state": "abstained",
+        "options": 0,
+        "citations": [],
+        "source_identity": 0,
+        "selected": 0,
+        "eligible_selected": 0,
+        "links": 0,
+        "supported_links": 0,
+        "covered": 0,
+        "available": 0,
+        "wrong_links": [],
+        "seconds": 0.0012
+      }
+    },
+    {
+      "id": "unknown-not-negative",
+      "answerable": false,
+      "align": [
+        {
+          "case": "A",
+          "feature": "dyspnea",
+          "gold": "context",
+          "actual": "both_absent"
+        },
+        {
+          "case": "A",
+          "feature": "vomiting",
+          "gold": "context",
+          "actual": "both_absent"
+        },
+        {
+          "case": "B",
+          "feature": "dyspnea",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        },
+        {
+          "case": "B",
+          "feature": "vomiting",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        },
+        {
+          "case": "C",
+          "feature": "dyspnea",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "C",
+          "feature": "vomiting",
+          "gold": "opposite",
+          "actual": "opposite"
+        }
+      ],
+      "warning_tp": 1,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 1,
+      "initial_top": "A",
+      "reviewed_top": "A",
+      "original_hit1": false,
+      "reviewed_hit1": false,
+      "original_conflict1": false,
+      "reviewed_conflict1": false,
+      "model_called": true,
+      "rules": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "no dyspnea",
+              "no vomiting"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 0,
+        "links": 2,
+        "supported_links": 0,
+        "covered": 0,
+        "available": 0,
+        "wrong_links": [
+          [
+            "A-E1",
+            "no dyspnea"
+          ],
+          [
+            "A-E1",
+            "no vomiting"
+          ]
+        ],
+        "seconds": 0.0014
+      },
+      "qwen": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "no dyspnea",
+              "no vomiting"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 0,
+        "links": 2,
+        "supported_links": 0,
+        "covered": 0,
+        "available": 0,
+        "wrong_links": [
+          [
+            "A-E1",
+            "no dyspnea"
+          ],
+          [
+            "A-E1",
+            "no vomiting"
+          ]
+        ],
+        "seconds": 16.5088
+      }
+    },
+    {
+      "id": "unrelated-pool",
+      "answerable": false,
+      "align": [
+        {
+          "case": "A",
+          "feature": "syncope",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        },
+        {
+          "case": "A",
+          "feature": "dysphagia",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        },
+        {
+          "case": "B",
+          "feature": "syncope",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        },
+        {
+          "case": "B",
+          "feature": "dysphagia",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        },
+        {
+          "case": "C",
+          "feature": "syncope",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        },
+        {
+          "case": "C",
+          "feature": "dysphagia",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        }
+      ],
+      "warning_tp": 0,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 0,
+      "initial_top": null,
+      "reviewed_top": null,
+      "original_hit1": false,
+      "reviewed_hit1": false,
+      "original_conflict1": false,
+      "reviewed_conflict1": false,
+      "model_called": false,
+      "rules": {
+        "state": "abstained",
+        "options": 0,
+        "citations": [],
+        "source_identity": 0,
+        "selected": 0,
+        "eligible_selected": 0,
+        "links": 0,
+        "supported_links": 0,
+        "covered": 0,
+        "available": 0,
+        "wrong_links": [],
+        "seconds": 0.0004
+      },
+      "qwen": {
+        "state": "abstained",
+        "options": 0,
+        "citations": [],
+        "source_identity": 0,
+        "selected": 0,
+        "eligible_selected": 0,
+        "links": 0,
+        "supported_links": 0,
+        "covered": 0,
+        "available": 0,
+        "wrong_links": [],
+        "seconds": 0.0007
+      }
+    },
+    {
+      "id": "vocabulary-gap",
+      "answerable": true,
+      "align": [
+        {
+          "case": "A",
+          "feature": "photophobia",
+          "gold": "shared",
+          "actual": "missing_feature"
+        },
+        {
+          "case": "A",
+          "feature": "tinnitus",
+          "gold": "shared",
+          "actual": "shared"
+        },
+        {
+          "case": "B",
+          "feature": "photophobia",
+          "gold": "opposite",
+          "actual": "missing_feature"
+        },
+        {
+          "case": "B",
+          "feature": "tinnitus",
+          "gold": "opposite",
+          "actual": "opposite"
+        },
+        {
+          "case": "C",
+          "feature": "photophobia",
+          "gold": "unmentioned",
+          "actual": "missing_feature"
+        },
+        {
+          "case": "C",
+          "feature": "tinnitus",
+          "gold": "unmentioned",
+          "actual": "unmentioned"
+        }
+      ],
+      "warning_tp": 1,
+      "warning_fp": 0,
+      "warning_fn": 0,
+      "warning_gold": 1,
+      "initial_top": "A",
+      "reviewed_top": "A",
+      "original_hit1": true,
+      "reviewed_hit1": true,
+      "original_conflict1": false,
+      "reviewed_conflict1": false,
+      "model_called": true,
+      "rules": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "tinnitus"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 1,
+        "supported_links": 1,
+        "covered": 1,
+        "available": 2,
+        "wrong_links": [],
+        "seconds": 0.0017
+      },
+      "qwen": {
+        "state": "grounded",
+        "options": 1,
+        "citations": [
+          {
+            "passage": "A-E1",
+            "terms": [
+              "tinnitus"
+            ]
+          }
+        ],
+        "source_identity": 1,
+        "selected": 1,
+        "eligible_selected": 1,
+        "links": 1,
+        "supported_links": 1,
+        "covered": 1,
+        "available": 2,
+        "wrong_links": [],
+        "seconds": 16.4139
+      }
+    }
+  ]
+}

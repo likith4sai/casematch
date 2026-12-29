@@ -1,4 +1,6 @@
 import {useEffect, useRef, useState} from 'react'
+import {EvidenceMap, focusPassage} from './EvidenceMap'
+import type {Alignment} from './EvidenceMap'
 import type {FormEvent} from 'react'
 
 type Method = 'bm25'|'semantic'|'hybrid'
@@ -10,7 +12,7 @@ type Article = {rank:number;pmid:string;pmcid:string|null;doi:string|null;title:
 type LiveResponse = {search_id?:string;state:'ok'|'partial'|'unavailable';provider_status:ProviderStatus[];candidate_count:number;ranked_count:number;conflicting_pmids:number;status_notice_pmids:number;requested_method:Method;effective_method:Method;warning:string|null;results:Article[]}
 type EvidenceSource = {pmcid:string;pmid:string;doi:string;article_title:string;authors:string[];journal:string;year:string;source_url:string;license_url:string;copyright_notice:string;modification_notice:string}
 type Observation = {id:string;section:string;text:string;locator:string}
-type EvidenceReport = {case_id:string;title:string;source:EvidenceSource;evidence:Observation[]}
+type EvidenceReport = {alignment:Alignment[];case_id:string;title:string;source:EvidenceSource;evidence:Observation[]}
 type LiveComparison = {state:string;message:string;model:string|null;effective_method:Method|null;dispositions:{pmid:string;pmcid:string|null;state:string}[];observations:EvidenceReport[];citations:{evidence_id:string;matched_terms:string[]}[]}
 const evidenceLabels:Record<string,string> = {screened:'Screened for private preview',identity_unverified:'PMC identity or DOI unavailable',identity_mismatch:'Source identifiers differ',source_not_available:'Source unavailable',license_not_cc_by_4:'CC BY 4.0 not confirmed',oa_status_unverified:'Open-access status not confirmed',publication_notice_or_series:'Publication-status or case-series signal',unsupported_case_structure:'Case structure or language not supported',adult_scope_or_privacy_unverified:'Adult scope or privacy screen not passed',publication_consent_unverified:'Direct written publication consent not confirmed',no_minimized_matching_observations:'No short matching observations passed screening',attribution_incomplete:'Attribution incomplete',source_changed:'Source changed between requests',full_text_unavailable:'Full text unavailable',invalid_source:'Invalid source response'}
 const examples = [
@@ -135,7 +137,8 @@ export default function LiveSearch({availableMethods,request}:{availableMethods:
             {comparison.model&&<p className="rag-meta">{comparison.model}{comparison.effective_method?' · '+methods[comparison.effective_method]:''} · Source-selection only</p>}
             {comparison.observations.map(report=><article className="source-card" key={report.case_id}>
               <h3>{report.title}</h3><p>{report.source.authors.join(', ')} · {report.source.journal} · {report.source.year}</p>
-              <div className="evidence-list">{[...report.evidence].sort((a,b)=>Number(comparison.citations.some(c=>c.evidence_id===b.id))-Number(comparison.citations.some(c=>c.evidence_id===a.id))).map(p=>{const cite=comparison.citations.find(c=>c.evidence_id===p.id);return <div className="passage" key={p.id}><div><strong>{p.id}</strong><span className={cite?'published':'metadata-label'}>{cite?'AI-selected citation':'Screened observation'}</span></div><p>{p.text}</p><small className="locator">{p.locator}</small>{cite&&<p className="source-note">Context-matched features (heuristic): {cite.matched_terms.join(', ')}</p>}</div>})}</div>
+              <EvidenceMap rows={report.alignment} onOpen={focusPassage} live/>
+              <div className="evidence-list">{[...report.evidence].sort((a,b)=>Number(comparison.citations.some(c=>c.evidence_id===b.id))-Number(comparison.citations.some(c=>c.evidence_id===a.id))).map(p=>{const cite=comparison.citations.find(c=>c.evidence_id===p.id);return <div className="passage" tabIndex={-1} id={p.id} key={p.id}><div><strong>{p.id}</strong><span className={cite?'published':'metadata-label'}>{cite?'AI-selected citation':'Screened observation'}</span></div><p>{p.text}</p><small className="locator">{p.locator}</small>{cite&&<p className="source-note">Context-matched features (heuristic): {cite.matched_terms.join(', ')}</p>}</div>})}</div>
               <div className="source-links"><a href={report.source.source_url} target="_blank" rel="noreferrer">Original PMC report ↗</a><a href={report.source.license_url} target="_blank" rel="noreferrer">CC BY 4.0 ↗</a></div>
               <p>{report.source.copyright_notice} · {report.source.modification_notice}</p>
             </article>)}

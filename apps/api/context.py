@@ -44,6 +44,19 @@ IGNORE = frozenset(("a an the in on with of and or to for is was were be has hav
 # where a clear subject/affirmation starts a new clause. Semicolons preserve
 # explicitly separated live query groups.
 BOUNDARY = re.compile(r"[.;!?\n]+|\b(?:but|however|yet|whereas|although|while|except|subsequently|later|now|then)\b|,\s*(?=(?:he|she|the patient|there|with|presented|reported|developed|experienced)\b)|\band\s+(?=(?:he|she|the patient|reported|developed|experienced|presented|complained)\b)")
+# Documentation silence is not an explicit negative observation.
+DOC_BEFORE = re.compile(r"\b(?:no (?:mention|record|documentation|information|note|details?) (?:of|about|regarding|on)|"
+                        r"(?:did not|does not|do not|never) (?:mention|document|record|describe|address)|"
+                        r"(?:not asked|not assessed|not evaluated) (?:about|for))\b")
+DOC_AFTER = re.compile(r"^\s*(?:(?:was|were|is|are|had been|has been)\s+)?"
+                       r"(?:not (?:mentioned|documented|recorded|reported|noted|described|assessed|evaluated|addressed)|"
+                       r"undocumented|unrecorded|not available|unknown)\b")
+DOC_REPORT = re.compile(r"^\s*(?:(?:was|were|is|are|had been|has been)\s+)?"
+                        r"(?:mentioned|documented|recorded|reported|noted|described)\b")
+HIST_AFTER = re.compile(r"^\s*(?:(?:was|were|is|are|had been|has been)\s+)?(?:a\s+)?"
+                        r"(?:(?:remote|past|prior|previous|old) (?:medical )?(?:history|episode|finding|symptom)|"
+                        r"(?:in the|in his|in her|part of (?:the|his|her)) (?:remote |past |prior |previous )?(?:past|history)|"
+                        r"(?:has |had )?(?:resolved|subsided)|previously|years? ago)\b")
 PSEUDO = re.compile(r"\b(?:not only|no less than|without delay|no change in|not changed|no improvement in)\b")
 OTHER = re.compile(r"\b(?:family history|mother|father|siblings?|brother|sister|relatives?|parents?|grandparents?|spouse|husband|wife|son|daughter)\b")
 HISTORY = re.compile(r"\b(?:history of|past history|previous(?:ly)?|prior|in the past|years? ago|remote history|used to)\b")
@@ -73,7 +86,11 @@ def assertion(clause, start, end):
         return "other"
     # A prior-history cue does not establish present absence. Even 'no history'
     # stays historical, not an affirmed or currently negated feature.
-    if HISTORY.search(before) or re.match(r"^\s*(?:in the past|previously|years? ago)\b", after):
+    no_cues = list(re.finditer(r"\bno\b",before))
+    no_report = bool(no_cues) and not RESET.search(before[no_cues[-1].end():])
+    if DOC_BEFORE.search(before) or DOC_AFTER.search(after) or (no_report and DOC_REPORT.search(after)):
+        return "undocumented"
+    if HISTORY.search(before) or HIST_AFTER.search(after):
         return "historical"
     if UNCERTAIN.search(before) or re.match(r"^\s*(?:was|were|is|are)?\s*(?:possible|suspected|not ruled out|not excluded|cannot be ruled out|could not be ruled out|cannot be excluded|could not be excluded|may be present)\b", after):
         return "uncertain"
@@ -87,8 +104,13 @@ def assertion(clause, start, end):
             prefix=after[:end]
             if len(prefix.split())>8 or RESET.search(prefix):
                 break
-            if POST_NEG.search(after[end:]) and re.search(r"\b(?:and|or)\b|,",prefix):
-                return "absent"
+            if re.search(r"\b(?:and|or)\b|,",prefix):
+                if DOC_AFTER.search(after[end:]) or (no_report and DOC_REPORT.search(after[end:])):
+                    return "undocumented"
+                if HIST_AFTER.search(after[end:]):
+                    return "historical"
+                if POST_NEG.search(after[end:]):
+                    return "absent"
     cue = list(PRE_NEG.finditer(before))
     if cue:
         # A new affirmative predicate after a cue might end scope; don't guess.

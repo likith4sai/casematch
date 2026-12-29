@@ -1,0 +1,50 @@
+{
+  "version": "CaseMatch F5 locked test v1",
+  "application_commit": "675fbef",
+  "split": "F1 reserved test, other-publication protocol, 87 eligible of 90",
+  "primary": {
+    "baseline": "rrf_on_bm25",
+    "candidate": "bge_mean2",
+    "metric": "ndcg10"
+  },
+  "secondary": [
+    "bm25",
+    "bge_on_bm25",
+    "candidate_rrf",
+    "candidate_plus_head"
+  ],
+  "membership": "top 20 from BM25 or F3A BM25/LSA RRF over source depth 100, same-parent excluded before cutoff",
+  "long_queries": "Native BGE truncation at model limit for both arms; report count; no query shortening or selection.",
+  "bootstrap": {
+    "seed": 42,
+    "replicates": 10000,
+    "unit": "F1 connected groups, sample groups with replacement and retain query weighting",
+    "interval": "percentile 95%"
+  },
+  "decisions": "Report all fixed methods without test selection. Use macro known-label metrics, no threshold search. MedCPT rejected on development; no test rerank. No application promotion.",
+  "candidate_runtime": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "threadpoolctl": "3.6.0"
+  },
+  "source_sha256": {
+    "evaluation/f1-split.json": "084412dc624c9944a1f571252d29f57b21a7f75c23e16336e514a1877b16c52d",
+    "evaluation/f1-development.json": "15372d6246c5875fc60505b890443d134946ea961bbc2648044308857ebb5def",
+    "evaluation/f3a-plan.json": "761fdfefd39f25461e4890100dc5d60ecd2676440cb70365fee78171c005bf1b",
+    "evaluation/f3a-development.json": "1679016cabfc0db499fb1aa5a1366a9348d442a102467dda9b49b6b1f9477dea",
+    "evaluation/f3a-combined.json": "62b5a6eab6f8a8b86963a8c2a448ef5790b47fd3725f67fd56136e3439d4017f",
+    "evaluation/f3b-development.json": "b7c1f54affeb4ae617695072a4afdd1641c272360771464b33c232117919c74b",
+    "evaluation/requirements-f3a.txt": "accc549714d536262103844895d8d82a6e61132b280707126bd08105ba48ba45",
+    "scripts/evaluate_f1.py": "66cf7390aa021f6644fe15005f83d22163d7ca16884ecaf828c972c16864fa80",
+    "scripts/f3a.py": "e38d08a0dca1b1cd1077b0c8f8b93f5c7988640c5a2d60f8f266aeb5103e1b00",
+    "scripts/f3a_candidates.py": "8c7491f44670873009d083010e2bb69f59a71cd6e7392b2e619534553e7434fe",
+    "scripts/f3a_bge.py": "b43bb8187bdc2e59ce03582fa6f93cacf126fd28edea1840145769d53d02ee82",
+    "scripts/f5_protocol.py": "91f0dd95ea500dbbb9b3119e6cddfaf26feac7b58f94e023ea3600d6845f11c6",
+    "scripts/f5_candidates.py": "2ecc626b94ef86a934edfcc8c0e1cb00fe9f1612f76ea5c92f0bedcc4227803b",
+    "scripts/f5_neural.py": "8bf4dab497af68088a403f966d9ddd3b6d2c321473a18f63ff200823d1336152",
+    "apps/api/retrieval.py": "86c39a07255657e1b14cddc8d69d25b97a56b6c8f5f598d63acf7ec89a316c97",
+    "apps/api/semantic.py": "4fa0ab1bd0fe4acb3fd27ce8450bc6347e38903741bab85b2b358f9cef114631",
+    "apps/api/model_spec.json": "73c1c3335da9fec12339c114c7406ee8009f180f598faf90af51d7a956cea886"
+  }
+}
