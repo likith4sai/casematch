@@ -10,7 +10,7 @@ This is a research prototype, **not a diagnostic tool or a system for real patie
 
 ## Try it
 
-The free-hosted demo runs actual BGE embeddings on a Vercel Hobby Python CPU function. No login or AI API key is required.
+The free-hosted demo runs actual BGE embeddings on a Vercel Hobby Python CPU function. No login or AI API key is required for visitors. F9 adds optional hosted Granite evidence selection on fictional scenarios; production activation requires maintainer-only Workers Free credentials and an authenticated smoke test. [F9 setup and observed model test](docs/f9-online-rag.md).
 
 1. Open [CaseMatch](https://casematch-research-demo.vercel.app/) and select an authored scenario, such as **Acute fever**.
 2. Search with **Hybrid (BM25 + BGE)**. Inspect the feature comparison and select **Show key passages**. Follow the evidence link to the exact fictional source passage.
@@ -26,7 +26,7 @@ For an abstention example, choose **Unsupported example**, search and request ke
 | Retrieval | BM25, BGE, hybrid | BM25, BGE, hybrid | BM25, BGE, hybrid with support gate |
 | Live sources | Europe PMC; PubMed links | Europe PMC + PubMed APIs | None |
 | Feature alignment | Supplied scenarios | Hypothetical descriptions | Hypothetical descriptions |
-| Passage comparison | Rules, invented evidence | Rules or local Qwen ID selection on screened observations | Rules, exact imported passages |
+| Passage comparison | Rules and optional hosted Granite selection, invented evidence | Rules or local Qwen ID selection on screened observations | Rules, exact imported passages |
 | Privacy boundary | Fixed scenarios and topics only | Loopback; optional provider consent | Separate loopback + per-launch access code; in-memory lifecycle |
 
 **Why local?** The private workspace demonstrates how an isolated collection can be searched without sending its contents to external providers. It is a fictional-data prototype, not secure hospital-record software. No real patient data, authentication for hospitals, persistent records or secure erasure are supported.
@@ -54,13 +54,15 @@ flowchart TD
     C --> E["Canonical passage eligibility"]
     E --> S["Rule-based passage selection"]
     E --> Q["Optional Qwen ID selection · local literature only"]
+    E --> H["Optional hosted Granite ID selection · fictional public cases"]
     S --> V["Evidence map + source IDs / abstention"]
     Q --> V
+    H --> V
 ```
 
-The diagram shows shared retrieval logic across separate execution modes; the public metadata route does **not** pass live titles into evidence selection, and the private mode never calls Qwen or either external provider.
+The diagram shows shared retrieval logic across separate execution modes, including the optional F9 hosted-candidate path; the public metadata route does **not** pass live titles into evidence selection, and the private mode never calls Qwen or either external provider.
 
-**Stack:** React 19, TypeScript, Vite, Python 3.12, FastAPI, BAAI BGE-small-en-v1.5 (quantized ONNX/FastEmbed), BM25, reciprocal rank fusion, local llama.cpp/Qwen2.5-0.5B-Instruct. No paid inference API, GPU requirement, vector database or database server. The public demo uses Vercel Hobby; hosted availability is subject to its quotas.
+**Stack:** React 19, TypeScript, Vite, Python 3.12, FastAPI, BAAI BGE-small-en-v1.5 (quantized ONNX/FastEmbed), BM25, reciprocal rank fusion, local llama.cpp/Qwen2.5-0.5B-Instruct. Optional Cloudflare Workers AI (IBM Granite 4.0 H Micro), with Workers Free quota and rule fallback. No paid inference API, local GPU requirement, vector database or database server. The public demo uses Vercel Hobby; hosted availability is subject to its quotas.
 
 [Architecture and data boundaries](docs/architecture.md) · [ADR index](docs/decisions/) · [Public deployment validation](docs/f7-deployment.md)
 
@@ -118,7 +120,7 @@ The first BGE setup downloads approximately 67 MB of weights plus dependencies; 
 
 - Bounded input, explicit remote-consent gates, source identity checks and safe degradation when providers or inference fail.
 - No case-query persistence by the application. Local mode does not send case descriptions to model APIs. Public hosting and external literature APIs may log requests.
-- Public entrypoint excludes private imports, dynamically screened article text and Qwen. The export script builds an allowlisted source package; never deploy the full repository or private `data/`.
+- Public entrypoint excludes private imports, dynamically screened article text and Qwen. Optional hosted AI is called only with an explicitly accepted, supplied fictional scenario and eligible fictional source passages; invalid model output abstains and transport failure falls back to rules. The export script builds an allowlisted source package; never deploy the full repository or private `data/`.
 - Tests cover input validation, canonical citations, retrieval, context, document lifecycle, local access protections and public route isolation. [CI workflow](.github/workflows/ci.yml) runs both regression suites, TypeScript/Vite build and an isolated public-export smoke test without clinical data or model downloads.
 
 ```powershell

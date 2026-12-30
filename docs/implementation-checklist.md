@@ -50,3 +50,6 @@ Old pilot tests/checkpoints are historical and not required for the restart. No 
 - [x] F8 [final technical review and portfolio documentation](f8-release.md); 278 regression tests, clean frontend build and isolated public export validated.
 - [ ] F8 owner acceptance and production branch integration; independent clinical/privacy review remains outside the public demo scope.
 - [ ] Independent evaluation of F2 on larger, unseen annotation sets and owner browser acceptance before using extracted features in ranking.
+
+- [x] F9 free-tier documentation and actual Granite playground development smoke ([results and observed invalid-label failure](f9-online-rag.md)); explicit allowed outputs, canonical validation, optional hosted adapter, rule fallback and isolated private mode implemented.
+- [ ] F9 confirm Workers Free credentials, actual authenticated hosted preview comparison, production activation and owner acceptance.
