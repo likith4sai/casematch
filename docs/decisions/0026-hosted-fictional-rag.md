@@ -1,8 +1,8 @@
 # 0026 — Optional hosted fictional evidence selector
 
-Status: implemented in the F9 release candidate; production activation requires the owner to confirm Cloudflare Workers Free and a successful authenticated deployment smoke test.
+Status: deployed and authenticated preview/production functional smoke tests passed; the owner confirmed Workers Free.
 
-**Decision:** keep Vercel Hobby, the F7 public entrypoint, BGE, the five supplied fictional scenarios, shared canonical passage eligibility/ID validation, and the entirely local private workspace. Add a server-only direct Cloudflare Workers AI REST adapter using the current catalog's `@cf/ibm-granite/granite-4.0-h-micro`. No new runtime package, provider routing, paid gateway, arbitrary input, published clinical text or private data transfer.
+**Decision:** keep Vercel Hobby, the F7 public entrypoint, BGE, the five supplied fictional scenarios, shared canonical passage eligibility/ID validation, and the entirely local private workspace. Add a server-only direct Cloudflare Workers AI OpenAI-compatible Chat Completions REST adapter using the current catalog's `@cf/ibm-granite/granite-4.0-h-micro`. No new runtime package, provider routing, paid gateway, arbitrary input, published clinical text or private data transfer.
 
 **Alternatives:** Cloudflare Workers Free provides a documented daily hard allowance. Vercel AI Gateway free credits require a valid payment method and access to eligible models; avoid that billing dependency. Groq and Gemini are alternative free-quota candidates, but another account/key and integration are not justified here. The formerly listed Llama 3.1 8B FP8 Fast catalog URL now redirects to an unavailable-model page (30 December 2026). The selected Granite catalog lists text generation, low per-token pricing, and REST chat messages. Account-specific access is not established by a documentation page.
 

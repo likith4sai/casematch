@@ -10,7 +10,7 @@ This is a research prototype, **not a diagnostic tool or a system for real patie
 
 ## Try it
 
-The free-hosted demo runs actual BGE embeddings on a Vercel Hobby Python CPU function. No login or AI API key is required for visitors. F9 adds optional hosted Granite evidence selection on fictional scenarios; production activation requires maintainer-only Workers Free credentials and an authenticated smoke test. [F9 setup and observed model test](docs/f9-online-rag.md).
+The free-hosted demo runs actual BGE embeddings on a Vercel Hobby Python CPU function. No login or AI API key is required for visitors. F9 provides optional hosted Granite evidence selection on fictional scenarios through Workers Free; authenticated preview and production smoke tests both succeeded. [F9 setup and observed model test](docs/f9-online-rag.md).
 
 1. Open [CaseMatch](https://casematch-research-demo.vercel.app/) and select an authored scenario, such as **Acute fever**.
 2. Search with **Hybrid (BM25 + BGE)**. Inspect the feature comparison and select **Show key passages**. Follow the evidence link to the exact fictional source passage.

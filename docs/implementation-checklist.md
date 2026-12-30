@@ -52,4 +52,5 @@ Old pilot tests/checkpoints are historical and not required for the restart. No 
 - [ ] Independent evaluation of F2 on larger, unseen annotation sets and owner browser acceptance before using extracted features in ranking.
 
 - [x] F9 free-tier documentation and actual Granite playground development smoke ([results and observed invalid-label failure](f9-online-rag.md)); explicit allowed outputs, canonical validation, optional hosted adapter, rule fallback and isolated private mode implemented.
-- [ ] F9 confirm Workers Free credentials, actual authenticated hosted preview comparison, production activation and owner acceptance.
+- [x] F9 owner-confirmed Workers Free, authenticated hosted preview and production comparisons with validated FIC-002-E1, and preview abstention verified.
+- [ ] F9 owner acceptance of the deployed demonstration.
