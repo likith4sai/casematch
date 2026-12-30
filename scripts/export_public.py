@@ -35,6 +35,10 @@ def export(target):
     assets = [p for p in (dist / "assets").glob("*") if p.is_file() and p.suffix in (".js", ".css")]
     if not (dist / "index.html").is_file() or len(assets) != 2:
         raise ValueError("Build the frontend first (npm --prefix apps/web run build).")
+    js = [p for p in assets if p.suffix == ".js"]
+    notice = (ROOT / "apps/web/node_modules/react/LICENSE").read_text(encoding="utf-8").strip()
+    if not js or any(notice not in p.read_text(encoding="utf-8") for p in js):
+        raise ValueError("Browser runtime license missing from production JS; rebuild the frontend.")
     target.mkdir(parents=True)
     for entry in FILES + ("apps/web/dist/index.html",) + tuple(p.relative_to(ROOT).as_posix() for p in assets):
         src = ROOT / entry

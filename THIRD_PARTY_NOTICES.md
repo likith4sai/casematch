@@ -80,3 +80,7 @@ The unlabelled-corpus comparison used [scikit-learn](https://scikit-learn.org/st
 ## F3B evaluation only
 
 Jin et al., [MedCPT](https://pmc.ncbi.nlm.nih.gov/articles/PMC10627406/), Bioinformatics (2023). The [NCBI model card](https://huggingface.co/ncbi/MedCPT-Cross-Encoder/tree/71caf65d4927987813984f54c284405a13fcca49) labels the model public domain. The linked LICENSE file was empty. The [third-party Q8 ONNX export](https://huggingface.co/datagodzilla/MedCPT-Cross-Encoder-ONNX/tree/df98c9787f19058d557407b362beff54e608c0b0) points to the NCBI terms. Used privately for research only. No conversion code, tokenizer or model parameters are redistributed. R2MED restrictions in the F1 notice still apply.
+
+## F8 public distribution
+
+The compiled browser bundle incorporates React, React DOM and Scheduler under their MIT license; the build preserves their full distributed copyright and permission notice in the emitted JavaScript. The public source export checks it before deployment. The pinned BGE model is acquired and hash-verified during the hosting build, not included as a repository weight file or offered as a browser download. See the existing BGE model notice above and [pinned model specification](apps/api/model_spec.json). NumPy, already a dependency of the optional local inference stack, is also pinned in the no-model regression-test environment. Third-party terms apply separately from the owner's as-yet unspecified CaseMatch source license.

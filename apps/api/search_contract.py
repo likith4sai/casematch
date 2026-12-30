@@ -58,4 +58,3 @@ def format_search(query, corpus, engine, offline_review):
                         **({"source": case.source.model_dump()} if case.source else {})})
     return {"release_id": corpus.release_id, "corpus_kind": corpus.kind, "retrieval":LABELS[effective],
             "requested_method":query.method, "effective_method":effective, "warning":warning, "candidate_count":candidate_count, "results": results}
-

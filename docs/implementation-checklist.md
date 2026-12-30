@@ -47,5 +47,6 @@ Old pilot tests/checkpoints are historical and not required for the restart. No 
 - [x] F6B [local access, expiry, lifecycle and supported retrieval](f6b-validation.md); actual development inference, 120 regression tests and browser workflow.
 - [ ] F6B owner Windows smoke; independent privacy/security review and clinical validation before considering sensitive records. No real patient data allowed.
 - [x] F7 [isolated public portfolio deployment](f7-deployment.md) on verified Vercel Hobby: pinned BGE, canonical fictional comparison, live Europe PMC metadata, actual browser acceptance. Private workspace and full local RAG unchanged.
-- [ ] F8 repository release review, owner acceptance and production branch integration; continued independent clinical/privacy review outside public demo scope.
+- [x] F8 [final technical review and portfolio documentation](f8-release.md); 278 regression tests, clean frontend build and isolated public export validated.
+- [ ] F8 owner acceptance and production branch integration; independent clinical/privacy review remains outside the public demo scope.
 - [ ] Independent evaluation of F2 on larger, unseen annotation sets and owner browser acceptance before using extracted features in ranking.

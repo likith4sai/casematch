@@ -1,40 +1,31 @@
-# Local-first architecture
+# Current architecture
 
-Phase 1B implemented an original React/TypeScript/Vite frontend and Python/FastAPI app. The old cloud/browser-first proposal is superseded for local development (see ADR 0001 for history and ADR 0007 for the restart). No cloud architecture is selected at this stage.
+[Portfolio overview](../README.md) · [Local workflows](local-workflows.md) · [Decision records](decisions/)
 
-## Implemented
-- A single local origin serves compiled UI and JSON API, bound to loopback by the launcher.
-- Five explicitly fictional fixture cases, stable IDs and ten invented evidence passages. On startup, the existing artifact verifier checks the fixture directory against a manifest; Pydantic validates shape, fictional scope and unique/owned evidence IDs.
-- BM25 lexical retrieval over case title, summary, tags and passages, deterministic ties, only positive matches, no percentages. No stemming, synonym resolution or negation handling. Results return canonical IDs; detail endpoint retrieves immutable fixture evidence by ID.
-- User confirms fictional, non-identifying input. Request size and query length bounded, strict input schema, no returned query in backend errors, no query persistence or access logging through launcher. This confirmation is not a PHI detector.
-- UI displays match rank, matched lexical terms, source status, evidence, no-result and error states. BM25 retrieval mode invokes no embedding model.
+CaseMatch is a local-first clinical literature research prototype with a deliberately narrower public portfolio deployment. All three workflows share React/TypeScript and Python retrieval/context modules, but the public API has a separate entrypoint and a fixed source allowlist.
 
-## Phase 2A extension
+| Execution mode | Source scope | Evidence scope | Boundary |
+|---|---|---|---|
+| Public demo | 5 fictional cases and fixed-topic Europe PMC search | Rules over fictional canonical passages only | Hosted FastAPI; no arbitrary descriptions, private import or live evidence routes |
+| Local research | Default fictional cases; optional 21-report private preview; opt-in Europe PMC and PubMed | Canonical fictional or screened local observations; optional individually screened PMC excerpts | Loopback, explicit remote consent, no real patient data |
+| Private workspace | User-imported fictional TXT/CSV | Exact imported spans; rules only | Separate loopback port, local access code and expiring RAM session |
 
-An explicit --literature mode loads a separate ignored, manifest-verified private preview with five source-screened adult case reports and 15 paraphrased evidence passages. A typed provenance record identifies the original article, license, author attribution, consent locator, source status limitations and modifications; search and canonical details include source metadata. Missing/invalid release or mixed corpus fails closed. Human review is pending; the app remains local-only and fictional by default. No publication records are part of the code patch.
+## Retrieval and comparison
 
-## Phase 2B extension
+- The corpus loader validates the manifest, shape, provenance and stable case/evidence IDs. The optional local BGE-small-en-v1.5 model produces normalized 384-dimensional embeddings with pinned ONNX files. BM25, exact cosine and reciprocal rank fusion (k=60) provide the selectable rankings. Inference failure is explicit; lexical retrieval remains available.
+- Structured feature extraction uses a limited vocabulary and contextual cues for polarity, uncertainty, history, onset, timing, laterality and investigations. The alignment view separates supported shared findings from detected contradictions and unknowns. Its labels are wording-based heuristics, not clinical probabilities.
+- The private workspace indexes bounded imported reports, retains source offsets and suppresses ranked candidates without supported recognized findings or with detected polarity/side conflict. A valid match may be withheld.
+- Passage comparison returns bounded canonical source observations, not free-form clinical answers. Optional **local-only** Qwen selects passage IDs using constrained output; invalid IDs and unsupported output fail closed. Rules remain available when generation is unavailable. Citation text/identity and factual support are evaluated separately.
+- Public live discovery ranks publication titles and links to original records, without clinical-text acquisition. Local federated discovery queries the official Europe PMC and PubMed APIs; returned metadata is screened and deduplicated by identifiers. Optional local dynamic comparison separately screens selected PMC records for documented eligibility; failed screens are not citations. License and consent screening are not clinical/privacy approval.
 
-Optional CPU-only BGE-small-en-v1.5 quantized ONNX inference (pinned source revision and six file hashes) builds normalized 384-dimensional document vectors once at process startup. Both BM25 and dense rank the same case documents. Exact cosine and equal-weight reciprocal rank fusion (k=60) require no vector database. The API reports the effective method and explicit keyword fallback on inference failure. No similarity percentages or calibrated rejection; dense ranking can return unrelated candidates. No query persistence or remote inference.
+## Deployment and lifecycle
 
-## Phase 3 extension
+- The local launcher binds to loopback. The separate private mode uses an access code and expiring single-owner session, in-memory collection and explicit remove/clear/end operations; it has no remote providers or Qwen. It does not offer hospital identity management, secure erasure or permission to process real patient data.
+- The public deployment uses an allowlisted source export and a pinned model downloaded and verified at build time; the repository, private corpus, uploaded documents, evaluation datasets and Qwen artifacts are not uploaded. The separate public entrypoint accepts only supplied hypothetical scenarios and topic phrases. The provider metadata route is bounded and cached; hosting quotas and provider availability still apply.
+- There is no application database or query persistence. Provider and hosting logs are outside the application's control. See the release audit and F7 deployment notes for the actual validation scope.
 
-Optional local Qwen2.5-0.5B-Instruct Q4_0 (pinned GGUF) and llama.cpp b6500 CPU release (pinned ZIP/member hashes). Separate POST /api/compare re-runs the selected retrieval method server-side, considers at most three ranked cases and two overlapping source passages per case, then asks the LLM to select one to three evidence labels or NONE using a constrained grammar. Server validates exact output and renders canonical evidence and provenance; no unconstrained generated clinical facts. A lexical overlap gate is intentionally conservative and not a calibrated medical relevance filter. One inference process at a time, four CPU threads, 2048-token context, max 32 generated tokens, 90-second timeout. No external query or model service, no application query persistence. Search works without generation. Prompt is transiently present in local process arguments; no PHI permitted.
+## Research configuration versus deployed configuration
 
-## Phase 4A extension
+The R2MED PMC-Clinical benchmark evaluated full-corpus candidate retrieval, passage segmentation and reranking. It is **not** a benchmark of title-only discovery or the small public fixture corpus. The F3A research lead did not generalize across the frozen F5 metrics; neither the experimental candidate pipeline nor the additional biomedical reranker was promoted. The app retains the measured, bounded architecture; the F6B private gate was evaluated separately with fresh authored examples.
 
-The v2 private release retains all five v1 cases and adds 16 individually source-screened case reports across several specialties. The release manifest binds 21 cases, 63 source-linked observations and a screening ledger; independent review remains pending. V2 is preferred when present, invalid v2 fails closed, and v1 is supported when v2 is absent. Same retrieval and inference architecture; no new runtime packages. Hybrid uses the existing equal-weight RRF, but the v2 search abstains when BM25 has no positive match. Semantic remains exploratory. The UI displays up to eight candidates and the total ranked count. RAG eligibility requires at least two distinct non-generic shared terms per case among eligible passages, with at least one per passage. These lexical rules are conservative heuristics, not calibrated rejection or clinical relevance classification. See ADR 0011 and Phase 4A validation.
-
-## Phase 4B1 extension
-
-A separately enabled, loopback-only live discovery endpoint uses official Europe PMC lite search and PubMed ESearch plus one batched ESummary. The live workspace accepts short user-selected hypothetical search keywords with separate remote consent; it does not send the offline case description. A request has at most 20 returned records per provider, cross-provider concurrency, one admitted live search at a time, throttled fixed hosts, capped response bytes, timeout and no automatic retries. Returned case-report metadata and available notice/identity signals are screened. Numeric PMIDs identify articles; DOI/PMCID crosswalk conflicts and available adverse status notices exclude candidates. No abstracts, XML or source notes downloaded for evidence. Separate local title-only ranker uses existing BM25/RRF and same initialized BGE model, without mutating the offline corpus. No persistence of queries or results. Metadata-only source links cannot be passed into RAG; existing private preview remains unchanged. Source and privacy/public-release approval remain pending. See ADR 0012.
-
-## Planned in order
-2A public-release gate: Independently reviewed source records, with per-article rights, privacy, source status, attribution, review and exact payload integrity. Preserve old rules but replace old checkpoint-dependent workflow. Separate real and fictional data.
-2B follow-up: broader and independently judged evaluation and rejection behavior after corpus review.
-3 follow-up: independent evidence relevance and abstention evaluation; no arbitrary medical synthesis. Windows owner acceptance pending.
-4B2: On-demand individually eligible source evidence; 4B3: independent live retrieval/evidence evaluation.
-4C: Local product completion, owner integration acceptance and release preparation.
-5: Only then choose free deployment and verify rights/privacy, hosting, inference and abuse controls. No provider assumed.
-
-Existing legacy pipelines, historical checkpoint evidence and tests are retained, not runtime dependencies (except the generic integrity verifier). No DB, GPU training or vector database initially.
+See [F5 results](f5-results.md), [F6B validation](f6b-validation.md) and [F7 release boundary](f7-deployment.md). Earlier implementation history is retained in the decision records. No public clinical dataset, hospital deployment, clinical validation or general-purpose clinical answer generation is claimed.
