@@ -28,7 +28,7 @@
 - [ ] Phase 4C owner browser acceptance (Chromium binary unavailable in implementation workspace).
 - [ ] Phase 5: free deployment after local acceptance, public data reuse and privacy review, no secrets, quota/abuse controls. No publication without authorization.
 
-Old pilot tests/checkpoints are historical and not required for the restart. No publicly approved clinical corpus or deployment yet. No clinical accuracy claims.
+Old pilot tests/checkpoints are historical and not required for the restart. No publicly approved clinical corpus. F7 public deployment uses fictional fixtures and bibliographic metadata only. No clinical accuracy claims.
 
 ## Flagship research
 - [x] F0 research and feasible component shortlist.
@@ -46,5 +46,6 @@ Old pilot tests/checkpoints are historical and not required for the restart. No 
 - [x] F6A owner Windows sample import, actual hybrid retrieval and findings map confirmed. Owner deletion not shown.
 - [x] F6B [local access, expiry, lifecycle and supported retrieval](f6b-validation.md); actual development inference, 120 regression tests and browser workflow.
 - [ ] F6B owner Windows smoke; independent privacy/security review and clinical validation before considering sensitive records. No real patient data allowed.
-- [ ] F7 deployment feasibility for fictional/public-approved research mode only; keep private workspace local.
+- [x] F7 [isolated public portfolio deployment](f7-deployment.md) on verified Vercel Hobby: pinned BGE, canonical fictional comparison, live Europe PMC metadata, actual browser acceptance. Private workspace and full local RAG unchanged.
+- [ ] F8 repository release review, owner acceptance and production branch integration; continued independent clinical/privacy review outside public demo scope.
 - [ ] Independent evaluation of F2 on larger, unseen annotation sets and owner browser acceptance before using extracted features in ranking.

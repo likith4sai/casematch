@@ -16,9 +16,9 @@ from starlette.concurrency import run_in_threadpool
 
 from .corpus import load_corpus, load_literature
 from .features import extract
-from .alignment import align, features_by_name
 from .offline_review import OfflineReview
-from .retrieval import RetrievalEngine, case_documents, tokenize
+from .retrieval import RetrievalEngine, case_documents
+from .search_contract import SearchInput, read_json_body, format_search, LABELS
 from .live import LiveService, ProviderError, concepts
 from .live_evidence import live_comparison, MAX_ARTICLES
 from .private_access import IDLE_SECONDS
@@ -49,7 +49,6 @@ if os.environ.get("CASEMATCH_SEMANTIC") == "1":
 workspace = PrivateWorkspace(dense) if private_mode else None
 engine = RetrievalEngine(documents, None if private_mode else dense, hybrid_guard=corpus.release_id == "literature-preview-v2")
 offline_review = OfflineReview(corpus)
-DISPLAY_LIMIT = 8
 live_enabled = os.environ.get("CASEMATCH_LIVE") == "1"
 live_service = LiveService() if live_enabled else None
 llm = None
@@ -61,7 +60,6 @@ if os.environ.get("CASEMATCH_RAG") == "1":
         print(f"Generation unavailable ({type(error).__name__}); retrieval remains available.", flush=True)
 from .rag import comparison
 from .local_llm import MODEL_NAME
-LABELS = {"bm25":"BM25", "semantic":"BGE semantic", "hybrid":"Hybrid (BM25 + BGE)"}
 @asynccontextmanager
 async def lifespan(_app):
     if workspace is None:
@@ -86,20 +84,6 @@ async def lifespan(_app):
 
 app = FastAPI(lifespan=lifespan, title="CaseMatch local research prototype", version="0.1.0", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
-
-class SearchInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-    query: str = Field(min_length=3, max_length=400)
-    fictional_only: bool
-    method: Literal["bm25", "semantic", "hybrid"] = "bm25"
-
-    @field_validator("query")
-    @classmethod
-    def valid_query(cls, value: str) -> str:
-        value = value.strip()
-        if len(value) < 3 or not tokenize(value):
-            raise ValueError("Enter descriptive search terms.")
-        return value
 
 # Production build serves only same-origin JS/CSS; no third-party resources.
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; "
@@ -167,21 +151,6 @@ class LiveInput(BaseModel):
     fictional_only: bool
     remote_ok: bool
     method: Literal["bm25", "semantic", "hybrid"] = "bm25"
-
-
-async def read_json_body(request: Request, limit=8192):
-    if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
-        raise HTTPException(415, "Use JSON for searches.")
-    body = bytearray()
-    try:
-        async with asyncio.timeout(15):
-            async for chunk in request.stream():
-                if len(body) + len(chunk) > limit:
-                    raise HTTPException(413, "Request is too large.")
-                body.extend(chunk)
-    except TimeoutError:
-        raise HTTPException(408, "Request body timed out.") from None
-    return body
 
 
 class ComparisonInput(SearchInput):
@@ -298,27 +267,6 @@ async def search(request: Request):
             raise HTTPException(exc.status, str(exc)) from None
     return await run_in_threadpool(format_search, query, corpus, engine, offline_review)
 
-
-def format_search(query, corpus, engine, offline_review):
-    results = []
-    terms = set(tokenize(query.query))
-    ranked, effective, warning = engine.search(query.query, query.method)
-    ranked, alerts = offline_review.apply(query.query, ranked, effective)
-    candidate_count = len(ranked)
-    ranked = ranked[:DISPLAY_LIMIT]
-    if corpus.kind != "private_workspace" and ranked and effective != "bm25" and not any(terms.intersection(engine.terms[i]) for i, _ in ranked):
-        warning = "No keyword overlap. These are semantic candidates and may be unrelated."
-    wanted = features_by_name(query.query)
-    for rank, (i, _) in enumerate(ranked, 1):
-        case = corpus.cases[i]
-        results.append({"rank": rank, "id": case.id, "title": case.title, "summary": case.summary,
-                        "tags": case.tags, "conflicts": alerts.get(i, []),
-                        "matched_terms": sorted(terms.intersection(engine.terms[i])),
-                        "alignment": align(wanted, case.evidence),
-                        "evidence_ids": [p.id for p in case.evidence],
-                        **({"source": case.source.model_dump()} if case.source else {})})
-    return {"release_id": corpus.release_id, "corpus_kind": corpus.kind, "retrieval":LABELS[effective],
-            "requested_method":query.method, "effective_method":effective, "warning":warning, "candidate_count":candidate_count, "results": results}
 
 @app.post("/api/live/search")
 async def live_search(request: Request):

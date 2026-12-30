@@ -11,7 +11,7 @@ import type {Collection} from './PrivateCollection'
 
 type Method = "bm25" | "semantic" | "hybrid"
 const methodLabels:Record<Method,string> = {bm25:"BM25",semantic:"BGE semantic",hybrid:"Hybrid (BM25 + BGE)"}
-type Status = {collection?:Collection|null; release_id: string; corpus_kind: string; case_count: number; retrieval: string; generation: string; generation_model:string|null; semantic_state:"disabled"|"unavailable"|"ready"; available_methods:Method[]; embedding_model:string|null; live_enabled:boolean}
+type Status = {public_demo?:boolean; collection?:Collection|null; release_id: string; corpus_kind: string; case_count: number; retrieval: string; generation: string; generation_model:string|null; semantic_state:"disabled"|"unavailable"|"ready"; available_methods:Method[]; embedding_model:string|null; live_enabled:boolean}
 type Source = {pmcid:string; pmid:string; doi:string; article_title:string; authors:string[]; journal:string; year:number; publisher_url:string; license_url:string; consent_note:string; consent_locator:string; license_locator:string; review_date:string; modification_notice:string; attribution_notice:string}
 type Conflict = {concept:string; requested:'present'|'absent'; observed:'present'|'absent'; evidence_ids:string[]}
 type Match = {alignment:Alignment[]; rank:number; conflicts:Conflict[]; id:string; title:string; summary:string; tags:string[]; matched_terms:string[]; evidence_ids:string[]; source?:Source}
@@ -33,7 +33,7 @@ async function api<T>(path:string, init?:RequestInit):Promise<T> {
   const response = await fetch(path, { ...init, cache:'no-store' })
   if (!response.ok) {
     const data = await response.json().catch(() => null)
-    throw Object.assign(new Error(typeof data?.detail === 'string' ? data.detail : 'Local API request failed. Please try again.'), {status:response.status})
+    throw Object.assign(new Error(typeof data?.detail === 'string' ? data.detail : 'API request failed. Please try again.'), {status:response.status})
   }
   return await response.json() as T
 }
@@ -55,6 +55,7 @@ function App({request,initialStatus,onEnd}:{request:Api;initialStatus:Status;onE
   const api = request
   const [status,setStatus] = useState<Status|null>(initialStatus)
   const [live,setLive] = useState(false)
+  const publicDemo = initialStatus.public_demo === true
   const [mutating,setMutating] = useState(false)
   const [ending,setEnding] = useState(false)
   const [confirmEnd,setConfirmEnd] = useState(false)
@@ -85,8 +86,8 @@ function App({request,initialStatus,onEnd}:{request:Api;initialStatus:Status;onE
   const revision = collection ? {revision:collection.revision} : {}
   const queryDisabled = working || (privateMode && !collection?.reports.length)
   const expanded = status?.release_id === 'literature-preview-v2'
-  const examples = literature ? (expanded ? [...literatureExamples,'Repeated lightheadedness with slow sinus rhythm and an atrial mass','Progressive abdominal swelling after blunt trauma','Sudden one-sided hearing loss and vertigo'] : literatureExamples) : fictionalExamples
-  const exampleLabels = literature ? (expanded ? ['Persistent dyspnea','Acute fever','Pleuritic pain','Near-fainting','Abdominal swelling','Hearing loss'] : ['Persistent dyspnea','Acute fever','Pleuritic pain']) : ['Persistent cough','Acute fever','Intermittent wheeze']
+  const examples = literature ? (expanded ? [...literatureExamples,'Repeated lightheadedness with slow sinus rhythm and an atrial mass','Progressive abdominal swelling after blunt trauma','Sudden one-sided hearing loss and vertigo'] : literatureExamples) : publicDemo ? [...fictionalExamples,'Sudden breathlessness and sharp chest pain. No cough.','Abdominal distension and vomiting'] : fictionalExamples
+  const exampleLabels = literature ? (expanded ? ['Persistent dyspnea','Acute fever','Pleuritic pain','Near-fainting','Abdominal swelling','Hearing loss'] : ['Persistent dyspnea','Acute fever','Pleuritic pain']) : publicDemo ? ['Persistent cough','Acute fever','Intermittent wheeze','Negated cough','Unsupported example'] : ['Persistent cough','Acute fever','Intermittent wheeze']
   useEffect(()=>()=>detailRequest.current?.abort(),[])
   const pendingPassage = useRef<string | undefined>(undefined)
   useEffect(()=>{
@@ -159,28 +160,28 @@ function App({request,initialStatus,onEnd}:{request:Api;initialStatus:Status;onE
   return <div className="app"><a className="skip-link" href="#main-content">Skip to search workspace</a>
     <header className="topbar">
       <div className="brand"><div className="mark" aria-hidden="true"><i/><i/><i/></div><div><strong>Case<span>Match</span></strong><small>Clinical literature explorer</small></div></div>
-      <div className="header-right"><span className={'connection '+(status?'online':'')}><span className="dot"/>{status?'Local API connected':'Connecting…'}</span><span className="version">{privateMode?'Private session':'Research preview'}</span>{privateMode&&onEnd&&<button type="button" className="text-button danger-text" disabled={working} onClick={()=>setConfirmEnd(true)}>End session</button>}</div>
+      <div className="header-right"><span className={'connection '+(status?'online':'')}><span className="dot"/>{status?(publicDemo?'Hosted API connected':'Local API connected'):'Connecting…'}</span><span className="version">{publicDemo?'Public research demo':privateMode?'Private session':'Research preview'}</span>{privateMode&&onEnd&&<button type="button" className="text-button danger-text" disabled={working} onClick={()=>setConfirmEnd(true)}>End session</button>}</div>
     </header>
     <main id="main-content">
-      <div className="intro"><div><h1>{privateMode?'Private case workspace':live?'Published case discovery':'Explore similar cases'}</h1><p>{privateMode?'Import your fictional reports, search locally and compare source passages.':live?'Search published reports, then screen selected sources for evidence.':'Retrieve case descriptions and inspect their source observations.'}</p></div><div className="mode"><span>{privateMode?'Session collection':live?'Live sources':literature?'Private corpus':'Fictional corpus'}</span><strong>{live?'Europe PMC + PubMed':<>{status?status.case_count:'—'} {privateMode?'imported reports':literature?'published reports':'demo cases'}</>}</strong><small>{status?.semantic_state==='ready'?'Local BGE embeddings ready':'Keyword search · BM25'}</small></div></div>
-      {status?.live_enabled&&<div className="scope-switch" role="group" aria-label="Search scope"><button type="button" aria-pressed={!live} disabled={working} onClick={()=>setLive(false)}>Offline cases</button><button type="button" aria-pressed={live} disabled={working} onClick={()=>setLive(true)}>Live literature</button></div>}
-      {live&&status?.live_enabled?<LiveSearch availableMethods={status.available_methods} request={api}/>:<>
+      <div className="intro"><div><h1>{privateMode?'Private case workspace':live?'Published case discovery':'Explore similar cases'}</h1><p>{privateMode?'Import your fictional reports, search locally and compare source passages.':live?(publicDemo?'Discover published reports from Europe PMC. Open original publications on PubMed.':'Search published reports, then screen selected sources for evidence.'):'Retrieve case descriptions and inspect their source observations.'}</p></div><div className="mode"><span>{privateMode?'Session collection':live?'Live sources':literature?'Private corpus':'Fictional corpus'}</span><strong>{live?(publicDemo?'Europe PMC':'Europe PMC + PubMed'):<>{status?status.case_count:'—'} {privateMode?'imported reports':literature?'published reports':'demo cases'}</>}</strong><small>{status?.semantic_state==='ready'?(publicDemo?'Hosted BGE embeddings ready':'Local BGE embeddings ready'):'Keyword search · BM25'}</small></div></div>
+      {status?.live_enabled&&<div className="scope-switch" role="group" aria-label="Search scope"><button type="button" aria-pressed={!live} disabled={working} onClick={()=>setLive(false)}>{publicDemo?'Fictional case comparison':'Offline cases'}</button><button type="button" aria-pressed={live} disabled={working} onClick={()=>setLive(true)}>Live literature</button></div>}
+      {live&&status?.live_enabled?<LiveSearch availableMethods={status.available_methods} request={api} publicDemo={publicDemo}/>:<>
       <div className="notice"><span className="notice-icon" aria-hidden="true">i</span><div>{privateMode?<><strong>Fictional private workspace.</strong> Access is limited to the current local browser session. Reports are cleared on session expiry or end; no persistent storage or hospital identity system. Automated context checks can be wrong. Always inspect the imported passages.</>:literature?<><strong>Private literature preview.</strong> Source-screened published observations, paraphrased and minimized. Independent human review is pending; not approved for public release.</>:<><strong>Fictional demonstration only.</strong> These cases are invented, not published reports or medical evidence.</>} Do not enter real patient information. This is not a diagnostic or treatment tool.</div></div>
       {privateMode&&confirmEnd&&<div className="notice" role="alert"><div><strong>End this session and clear all imported reports?</strong><p>Original files remain unchanged. You will need the terminal access code again.</p><div className="case-actions"><button type="button" className="evidence-button danger-text" disabled={working} onClick={async()=>{setEnding(true);try{await onEnd?.()}catch{setError('Could not end the server session. Stop the terminal process to discard it.')}finally{setEnding(false);setConfirmEnd(false)}}}>End and clear</button><button type="button" className="text-button" disabled={working} onClick={()=>setConfirmEnd(false)}>Cancel</button></div></div></div>}
       {privateMode&&collection&&<PrivateCollection collection={collection} request={api} disabled={working} onBusy={collectionBusy} onCollection={updateCollection} onRefresh={refreshCollection} onView={id=>openCase(id)}/>}
       <section className="search-panel" aria-labelledby="search-title">
-        <div className="section-head"><div><h2 id="search-title">Case description</h2><p>{privateMode?'Describe a fictional case and search your imported reports.':'Describe a hypothetical presentation or choose a sample.'}</p></div><button className="text-button" type="button" onClick={clearSearch} disabled={working}>Clear search</button></div>
+        <div className="section-head"><div><h2 id="search-title">Case description</h2><p>{publicDemo?'Choose a supplied fictional case; personal input is not accepted.':privateMode?'Describe a fictional case and search your imported reports.':'Describe a hypothetical presentation or choose a sample.'}</p></div><button className="text-button" type="button" onClick={clearSearch} disabled={working}>Clear search</button></div>
         <form onSubmit={search}>
           <label className="field-label" htmlFor="query">Search description</label>
-          <textarea id="query" spellCheck={false} autoComplete="off" ref={searchRef} value={query} maxLength={400} onChange={e=>editQuery(e.target.value)} placeholder="e.g. persistent dry cough, fatigue and patchy peripheral opacities…" rows={3} disabled={working} required/>
-          <div className="input-meta"><span>Fictional, non-identifying descriptions only</span><span>{query.length}/400</span></div>
+          <textarea id="query" spellCheck={false} autoComplete="off" ref={searchRef} value={query} maxLength={400} onChange={e=>editQuery(e.target.value)} readOnly={publicDemo} placeholder={publicDemo?"Choose a sample below":"e.g. persistent dry cough, fatigue and patchy peripheral opacities…"} rows={3} disabled={working} required/>
+          <div className="input-meta"><span>{publicDemo?"Supplied examples only":"Fictional, non-identifying descriptions only"}</span><span>{query.length}/400</span></div>
           <div className="samples"><span>Try:</span>{examples.map((example,i)=><button key={example} type="button" disabled={working} onClick={()=>useExample(example)}>{exampleLabels[i]}</button>)}</div>
-          <div className="retrieval-control"><label className="field-label" htmlFor="retrieval-method">Retrieval method</label><select id="retrieval-method" value={method} onChange={e=>{setMethod(e.target.value as Method);resetResults()}} disabled={!status||working}>{(Object.keys(methodLabels) as Method[]).map(m=><option key={m} value={m} disabled={!status?.available_methods.includes(m)}>{methodLabels[m]}</option>)}</select><small>{status?.semantic_state==='ready'?'Runs locally on CPU. No external query requests.':status?.semantic_state==='unavailable'?'Semantic model unavailable; keyword search remains active.':'To enable semantic search, start with --semantic after model setup.'}</small></div>
+          <div className="retrieval-control"><label className="field-label" htmlFor="retrieval-method">Retrieval method</label><select id="retrieval-method" value={method} onChange={e=>{setMethod(e.target.value as Method);resetResults()}} disabled={!status||working}>{(Object.keys(methodLabels) as Method[]).map(m=><option key={m} value={m} disabled={!status?.available_methods.includes(m)}>{methodLabels[m]}</option>)}</select><small>{status?.semantic_state==='ready'?(publicDemo?'BGE runs on the hosted CPU. No clinical data or arbitrary queries accepted.':'Runs locally on CPU. No external query requests.'):status?.semantic_state==='unavailable'?'Semantic model unavailable; keyword search remains active.':publicDemo?'Keyword search is available.':'To enable semantic search, start with --semantic after model setup.'}</small></div>
           <div className="search-actions"><label className="consent"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)} disabled={working}/> <span>I confirm this description is fictional and non-identifying.</span></label><button className="primary" type="submit" disabled={queryDisabled || !status || !confirmed || query.trim().length<3}>{loading?'Searching…':'Find similar cases'} <span aria-hidden="true">→</span></button></div>
           {error&&<div className="error" role="alert">{error}</div>}
         </form>
         {confirmed && status && query.trim().length>=3 &&
-          <FeatureReview key={query} query={query.trim()} request={api}/>}
+          <FeatureReview key={query} query={query.trim()} request={api} publicDemo={publicDemo}/>}
       </section>
       {report && results && <section className="rag-panel" aria-labelledby="map-title">
         <div className="section-head">
@@ -199,8 +200,8 @@ function App({request,initialStatus,onEnd}:{request:Api;initialStatus:Status;onE
             <button type="button" className="primary" onClick={()=>compare('rules')} disabled={working}>Show key passages</button>
             {status?.generation==='ready'&&<button type="button" className="evidence-button" onClick={()=>compare('qwen')} disabled={working}>Select with Qwen</button>}
           </div></div>
-        <div aria-live="polite">{comparing&&<p className="rag-state">Selecting passages locally…</p>}
-        {status?.generation!=='ready'&&<p className="rag-meta">{privateMode?'Rule-based source selection. Qwen is intentionally disabled.':'Qwen is unavailable. Rule-based selection is ready.'}</p>}
+        <div aria-live="polite">{comparing&&<p className="rag-state">Selecting source passages…</p>}
+        {status?.generation!=='ready'&&<p className="rag-meta">{publicDemo?'Rule-based, citation-linked source selection. Qwen is available in the separate local research install only.':privateMode?'Rule-based source selection. Qwen is intentionally disabled.':'Qwen is unavailable. Rule-based selection is ready.'}</p>}
         {comparison&&<><p className={comparison.state==='grounded'?'rag-state':'retrieval-warning'}>{comparison.message}</p>
           {comparison.effective_method&&<p className="rag-meta">Retrieval: {methodLabels[comparison.effective_method]}{comparison.model?' · '+comparison.model:''}</p>}
           {comparison.state==='grounded'&&<div className="rag-citations">{comparison.citations.map((citation,index)=><article key={citation.evidence_id} className="rag-citation">
@@ -220,11 +221,11 @@ function App({request,initialStatus,onEnd}:{request:Api;initialStatus:Status;onE
           <div className="workspace-heading"><div><h2 id="evidence-title" ref={detailHeading} tabIndex={-1}>Case evidence</h2><p>{privateMode?'Exact imported text spans':literature?'Source-linked paraphrases':'Canonical fixture passages'}</p></div></div>
           {detailError?<div className="error" role="alert">{detailError}<button className="text-button" onClick={()=>selected&&openCase(selected)}>Retry</button></div>:detail?<div className="detail-body"><div className="detail-meta"><span className={detail.source?'published':'fictional'}>{privateMode?'Imported report':detail.source?'Published report':'Fictional case'}</span><span>{detail.id}</span></div><h3>{detail.title}</h3><p>{detail.summary}</p><div className="evidence-list">{detail.evidence.map(passage=><section tabIndex={-1} key={passage.id} id={passage.id} className="passage">
             {conflicts.some(c=>c.evidence_ids.includes(passage.id)) && <span className="opposing-passage">Possible conflict · {conflicts.filter(c=>c.evidence_ids.includes(passage.id)).map(c=>c.concept).join(', ')}</span>}<div><strong>{passage.section}</strong><small>{passage.id}</small></div><p>{passage.text}</p>{passage.locator&&<small className="locator">Source section: {passage.locator}</small>}</section>)}</div>{detail.source?<section className="source-card"><h4>Original publication</h4><p><strong>{detail.source.article_title}</strong></p><p>{detail.source.authors.join(', ')} · {detail.source.journal} ({detail.source.year})</p><div className="source-links"><a href={detail.source.publisher_url} target="_blank" rel="noreferrer">Publisher article ↗</a><a href={'https://pubmed.ncbi.nlm.nih.gov/'+detail.source.pmid+'/'} target="_blank" rel="noreferrer">PubMed ↗</a><a href={'https://pmc.ncbi.nlm.nih.gov/articles/'+detail.source.pmcid+'/'} target="_blank" rel="noreferrer">PMC ↗</a><a href={detail.source.license_url} target="_blank" rel="noreferrer">CC BY 4.0 ↗</a></div><p className="source-note">DOI: {detail.source.doi}</p><p className="source-note">{detail.source.attribution_notice} {detail.source.modification_notice}</p><p className="source-note">Publication consent: {detail.source.consent_note} ({detail.source.consent_locator})</p><p className="source-note">Source-screened {detail.source.review_date}; independent human review pending.</p></section>:<p className="source-note">{privateMode?'Source: your imported fictional file. Passage locations refer to decoded report text.':'Source: local fictional fixture release '+(status?.release_id??'fictional-v1')+'. No publication or external citation exists.'}</p>}</div>:<div className="empty detail-empty"><h3>{selected?'Loading evidence…':'Select a case'}</h3><p>Inspect the source passages connected to a result.</p></div>}
-          <div className="limits"><strong>About these results</strong><p>Hybrid combines word and embedding rankings. It can move a case with explicit agreement above a conflicting case. The check covers selected symptoms and can miss differences. Missing details are unknown. Up to eight candidates are shown. {privateMode?'Private search withholds candidates without compatible recognized findings or with detected polarity/side conflicts. It can miss valid matches. ':'Semantic-only search can return unrelated candidates. Expanded-corpus hybrid search requires at least one shared keyword; valid synonym-only matches may be omitted. '} Rankings are not clinical probabilities. AI comparison selects bounded source observations only; it cannot establish clinical equivalence or recommend care.</p></div>
+          <div className="limits"><strong>About these results</strong><p>Hybrid combines word and embedding rankings. It can move a case with explicit agreement above a conflicting case. The check covers selected symptoms and can miss differences. Missing details are unknown. Up to eight candidates are shown. {privateMode?'Private search withholds candidates without compatible recognized findings or with detected polarity/side conflicts. It can miss valid matches. ':'Semantic-only search can return unrelated candidates. Expanded-corpus hybrid search requires at least one shared keyword; valid synonym-only matches may be omitted. '} Rankings are not clinical probabilities. {publicDemo?"The demo selects bounded fictional source observations only.":"AI comparison selects bounded source observations only; it cannot establish clinical equivalence or recommend care."}</p></div>
         </aside>
       </div>
       </>}
-      <footer><span>CaseMatch · Local research prototype</span><span>{privateMode?'In-memory private session':live?'Live private preview':literature?'Private literature preview':'Fictional evidence only'} · No submitted queries written to disk</span></footer>
+      <footer>{publicDemo?<><span>CaseMatch · Public portfolio demonstration</span><span><a href="https://github.com/likith4sai/casematch/tree/restart/local-first" target="_blank" rel="noreferrer">Source &amp; local workspace ↗</a> · No public imports</span></>:<><span>CaseMatch · Local research prototype</span><span>{privateMode?'In-memory private session':live?'Live private preview':literature?'Private literature preview':'Fictional evidence only'} · No submitted queries written to disk</span></>}</footer>
     </main>
   </div>
 }
@@ -245,7 +246,7 @@ function Gate() {
     try {setStatus(await api<Status>('/api/status'));setLocked(false)}
     catch(e) {
       if((e as {status?:number}).status===401) lock('')
-      else setError('Local API unavailable. Start the local server and retry.')
+      else setError('API unavailable. Retry shortly. For a local installation, ensure the server is running.')
     } finally {setBusy(false)}
   }
   useEffect(()=>{void start()},[])
@@ -304,7 +305,7 @@ function Gate() {
       <form onSubmit={unlock}><label htmlFor="access-code" className="field-label">Local access code</label>
         <input id="access-code" className="access-input" type="password" required autoComplete="off" spellCheck={false} maxLength={100} value={code} onChange={e=>setCode(e.target.value)} disabled={busy}/>
         <div className="case-actions"><button type="submit" className="primary" disabled={busy||!code.trim()}>{busy?'Unlocking…':'Unlock workspace'}</button></div>
-      </form><p className="source-note">One active access token. Reloading requires the terminal code again. Server sessions clear after 15 minutes of inactivity or 8 hours total. Fictional data only.</p></>:<><p>{busy?'Connecting to the local API…':'Check that the local server is running.'}</p><button className="primary" disabled={busy} onClick={start}>Retry</button></>}
+      </form><p className="source-note">One active access token. Reloading requires the terminal code again. Server sessions clear after 15 minutes of inactivity or 8 hours total. Fictional data only.</p></>:<><p>{busy?'Connecting to CaseMatch…':'Try connecting again.'}</p><button className="primary" disabled={busy} onClick={start}>Retry</button></>}
       {error&&<p className="error" role="alert">{error}</p>}
     </section></main></div>
 }

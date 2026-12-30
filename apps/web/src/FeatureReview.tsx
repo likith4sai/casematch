@@ -11,9 +11,9 @@ const labels:Record<string,string> = {
   performed:'Performed', planned:'Planned / pending', not_performed:'Not performed',
   mentioned:'Mention only'
 }
-type Props = {query:string; request:<T>(path:string, init?:RequestInit)=>Promise<T>}
+type Props = {publicDemo?:boolean;query:string; request:<T>(path:string, init?:RequestInit)=>Promise<T>}
 
-export default function FeatureReview({query,request}:Props) {
+export default function FeatureReview({query,request,publicDemo=false}:Props) {
   const [items,setItems] = useState<Mention[]|null>(null)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState(false)
@@ -38,10 +38,10 @@ export default function FeatureReview({query,request}:Props) {
     }
   }
   const chars=Array.from(query)
-  return <section className="feature-review" aria-label="Local feature review">
+  return <section className="feature-review" aria-label="Feature review">
     <button type="button" className="text-button" onClick={review} aria-expanded={items!==null}
       aria-controls="feature-list" disabled={busy}>
-      {busy?'Reading description…':items?'Hide feature review':'Review extracted features locally'}
+      {busy?'Reading description…':items?'Hide feature review':publicDemo?'Review extracted features':'Review extracted features locally'}
     </button>
     <div id="feature-list" aria-live="polite">
       {error&&<p role="alert">Feature review unavailable. You can still search.</p>}

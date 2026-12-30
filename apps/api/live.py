@@ -360,7 +360,11 @@ class LiveService:
         finally:
             self.admission.release()
 
-    def _search(self, groups, method, dense):
+    def discover_public(self, groups, method, dense):
+        """No snapshot or evidence token; use only Europe PMC in public demo."""
+        return self._search(groups, method, dense, providers=("europe_pmc",))
+
+    def _search(self, groups, method, dense, providers=PROVIDERS):
         eu, pm = queries(groups)
         deadline = time.monotonic() + DEADLINE
         def safe(provider, fn, query):
@@ -371,8 +375,8 @@ class LiveService:
             except (ValueError, TypeError, KeyError, AttributeError):
                 return [], status(provider, "invalid_response"), set()
         with ThreadPoolExecutor(max_workers=2) as pool:
-            jobs = [pool.submit(safe, "europe_pmc", epmc_search, eu),
-                    pool.submit(safe, "pubmed", pubmed_search, pm)]
+            jobs = [pool.submit(safe, provider, fn, q) for provider, fn, q in
+                    (("europe_pmc", epmc_search, eu), ("pubmed", pubmed_search, pm)) if provider in providers]
             parts = [j.result() for j in jobs]
         all_articles = [a for articles, _, _ in parts for a in articles]
         notices = set().union(*(n for _, _, n in parts))

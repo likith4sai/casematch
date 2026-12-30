@@ -2,6 +2,12 @@
 
 CaseMatch is a local research prototype for finding published case reports with hybrid retrieval and comparing fictional descriptions with source passages. It supports private literature review and citation-grounded RAG. Never enter real patient information. The corpus is pending independent review. Do not use this tool for diagnosis or treatment.
 
+## Live portfolio demo (F7)
+
+**[Try CaseMatch online](https://casematch-research-demo.vercel.app/)** — deployed on Vercel Hobby with actual pinned BGE CPU inference. Try the five supplied fictional scenarios, compare explicit findings and open canonical fictional passages, or select a live Europe PMC literature topic and inspect publication metadata and original PubMed links. No login required.
+
+The public demo deliberately accepts supplied examples only. It does not import documents, retrieve published full text, enable Qwen or allow free-form input. The full federated search, source-screened local Qwen RAG and private fictional report workspace remain separate and local. See [deployment validation](docs/f7-deployment.md) and [ADR 0024](docs/decisions/0024-public-portfolio-deployment.md). No real patient information or clinical use.
+
 ## Run locally (Windows PowerShell)
 
 From the cloned repository root, using Python 3.12 and Node 24:
