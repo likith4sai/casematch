@@ -60,6 +60,21 @@ class APIHostedTests(unittest.TestCase):
                 self.assertNotIn("Local Qwen", result["message"])
             call.assert_called_once()
 
+    def test_diagnostic_fallback_is_sanitized_and_visible(self):
+        for reason, label in (
+            ("authorization", "provider authorization rejected"),
+            ("provider_http_400", "provider returned HTTP 400"),
+            ("tls_verification", "provider TLS certificate verification failed"),
+            ("invalid_response", "provider response format invalid"),
+            ("secret provider response", "provider unavailable"),
+        ):
+            self.service = hosted.HostedComparison()
+            with patch.dict("os.environ", ENV), patch.object(hosted, "cloudflare_select", side_effect=hosted.HostedError(reason)):
+                result = self.send().json()
+                self.assertEqual(result["selector"], "rules")
+                self.assertIn(label, result["message"])
+                self.assertNotIn("secret provider response", result["message"])
+
     def test_unconfigured_fallback(self):
         with patch.dict("os.environ", {"CASEMATCH_CF_ACCOUNT_ID": "", "CASEMATCH_CF_AI_TOKEN": ""}), patch.object(hosted, "cloudflare_select") as call:
             result = self.send().json()
@@ -138,21 +153,22 @@ class TransportTests(unittest.TestCase):
 
     def test_pinned_https_endpoint_and_bounded_payload(self):
         messages = [{"role": "system", "content": "Select IDs only"}, {"role": "user", "content": "Fictional evidence"}]
-        response = self.Response(json.dumps({"success": True, "result":{"response":" A,C\n"}}).encode())
+        response = self.Response(json.dumps({"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":" A,C\n"}}]}).encode())
         with patch.dict("os.environ", ENV), patch.object(hosted, "build_opener") as opener:
             opener.return_value.open.return_value = response
             self.assertEqual(hosted.cloudflare_select(messages), "A,C")
             req = opener.return_value.open.call_args.args[0]
-            self.assertEqual(req.full_url, "https://api.cloudflare.com/client/v4/accounts/" + ENV["CASEMATCH_CF_ACCOUNT_ID"] + "/ai/run/" + hosted.MODEL)
+            self.assertEqual(req.full_url, "https://api.cloudflare.com/client/v4/accounts/" + ENV["CASEMATCH_CF_ACCOUNT_ID"] + "/ai/v1/chat/completions")
             self.assertEqual(req.method, "POST")
             self.assertEqual(json.loads(req.data)["max_tokens"], hosted.MAX_TOKENS)
+            self.assertEqual(json.loads(req.data)["model"], hosted.MODEL)
             self.assertFalse(json.loads(req.data)["stream"])
             self.assertEqual(req.get_header("Authorization"), "Bearer " + ENV["CASEMATCH_CF_AI_TOKEN"])
             self.assertIsInstance(opener.call_args.args[0], hosted.NoRedirect)
             opener.return_value.open.assert_called_once()
 
     def test_transport_429_and_401_sanitize(self):
-        for code, reason in ((429, "quota_or_rate_limit"), (401, "authorization")):
+        for code, reason in ((429, "quota_or_rate_limit"), (401, "authorization"), (400, "provider_http_400")):
             with self.subTest(code=code), patch.dict("os.environ", ENV), patch.object(hosted, "build_opener") as opener:
                 opener.return_value.open.side_effect = HTTPError("https://example.invalid", code, "secret", {}, io.BytesIO(b"secret"))
                 with self.assertRaises(hosted.HostedError) as exc:
@@ -161,7 +177,7 @@ class TransportTests(unittest.TestCase):
                 opener.return_value.open.assert_called_once()
 
     def test_bounded_response_and_invalid_envelope(self):
-        for body in (b"x" * (hosted.MAX_RESPONSE + 1), b'{"success":true,"result":{"response":3}}', b'{"success":false,"result":{"response":"A"}}'):
+        for body in (b"x" * (hosted.MAX_RESPONSE + 1), b'{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":3}}]}', b'{"choices":[{"finish_reason":"length","message":{"role":"assistant","content":"A"}}]}', b'{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"A","tool_calls":[{"id":"X"}]}}]}', b'{"success":false,"result":{"response":"A"}}'):
             with self.subTest(body=body[:30]), patch.dict("os.environ", ENV), patch.object(hosted, "build_opener") as opener:
                 opener.return_value.open.return_value = self.Response(body)
                 with self.assertRaises(hosted.HostedError) as exc:

@@ -7,6 +7,7 @@ are returned to the browser; no request retries, tools or generated prose.
 import json
 import os
 import re
+import ssl
 from time import monotonic
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener
@@ -56,12 +57,12 @@ def cloudflare_select(messages):
     if config is None:
         raise HostedError("not_configured")
     account, token = config
-    payload = json.dumps({"messages": messages, "max_tokens": MAX_TOKENS,
+    payload = json.dumps({"model": MODEL, "messages": messages, "max_tokens": MAX_TOKENS,
                           "temperature": 0, "stream": False}, ensure_ascii=True).encode()
     if len(payload) > MAX_REQUEST:
         raise HostedError("invalid_request")
     request = Request(
-        f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{MODEL}",
+        f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1/chat/completions",
         data=payload, method="POST",
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
                  "Accept": "application/json", "User-Agent": "CaseMatch-research/1.0"})
@@ -87,15 +88,30 @@ def cloudflare_select(messages):
             raise HostedError("quota_or_rate_limit") from None
         if code in (401, 403):
             raise HostedError("authorization") from None
-        raise HostedError("provider_unavailable") from None
-    except (URLError, TimeoutError, OSError):
-        raise HostedError("provider_unavailable") from None
+        raise HostedError(f"provider_http_{code}") from None
+    except URLError as exc:
+        if isinstance(exc.reason, ssl.SSLCertVerificationError):
+            raise HostedError("tls_verification") from None
+        if isinstance(exc.reason, TimeoutError):
+            raise HostedError("timeout") from None
+        raise HostedError("network_unavailable") from None
+    except TimeoutError:
+        raise HostedError("timeout") from None
+    except OSError:
+        raise HostedError("network_unavailable") from None
     try:
         body = json.loads(chunks)
-        result = body["result"]
-        if body["success"] is not True or not isinstance(result["response"], str) or result.get("tool_calls"):
+        if not isinstance(body, dict) or body.get("error") or body.get("success") is False:
             raise ValueError
-        return result["response"].strip()
+        choices = body["choices"]
+        if not isinstance(choices, list) or len(choices) != 1:
+            raise ValueError
+        choice = choices[0]
+        message = choice["message"]
+        if (choice.get("finish_reason") != "stop" or message.get("role") != "assistant"
+                or message.get("tool_calls") or not isinstance(message.get("content"), str)):
+            raise ValueError
+        return message["content"].strip()
     except (ValueError, KeyError, TypeError, AttributeError):
         raise HostedError("invalid_response") from None
 
@@ -187,7 +203,19 @@ class HostedComparison:
         if result["state"] == "unavailable":
             reason = selector.failure or "provider_unavailable"
             fallback = comparison(query, method, engine, corpus, None, review=review, selector="rules")
-            notice = "Hosted inference is unavailable; rule-based evidence selection used."
+            reason_label = {
+                "authorization": "provider authorization rejected",
+                "not_configured": "provider credentials unavailable",
+                "invalid_request": "request validation failed",
+                "invalid_response": "provider response format invalid",
+                "timeout": "provider request timed out",
+                "tls_verification": "provider TLS certificate verification failed",
+                "network_unavailable": "provider network unavailable",
+                "courtesy_limit": "request cooldown active",
+            }.get(reason, "provider unavailable")
+            if re.fullmatch(r"provider_http_[1-5][0-9]{2}", reason):
+                reason_label = f"provider returned HTTP {reason[-3:]}"
+            notice = f"Hosted inference unavailable ({reason_label}); rule-based evidence selection used."
             if reason == "quota_or_rate_limit":
                 notice = "Hosted inference quota or rate limit reached; rule-based evidence selection used."
             return {**fallback, "message": notice + " " + fallback["message"],
