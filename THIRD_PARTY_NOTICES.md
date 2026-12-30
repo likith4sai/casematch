@@ -84,3 +84,7 @@ Jin et al., [MedCPT](https://pmc.ncbi.nlm.nih.gov/articles/PMC10627406/), Bioinf
 ## F8 public distribution
 
 The compiled browser bundle incorporates React, React DOM and Scheduler under their MIT license; the build preserves their full distributed copyright and permission notice in the emitted JavaScript. The public source export checks it before deployment. The pinned BGE model is acquired and hash-verified during the hosting build, not included as a repository weight file or offered as a browser download. See the existing BGE model notice above and [pinned model specification](apps/api/model_spec.json). NumPy, already a dependency of the optional local inference stack, is also pinned in the no-model regression-test environment. Third-party terms apply separately from the owner's as-yet unspecified CaseMatch source license.
+
+## F9 optional remote inference
+
+[IBM Granite 4.0 H Micro](https://developers.cloudflare.com/workers-ai/models/granite-4.0-h-micro/) is available through Cloudflare Workers AI according to its provider catalog. This source release includes no Granite weights, code or tokenizer; provider/model terms and [data usage](https://developers.cloudflare.com/workers-ai/platform/data-usage/) apply to remote inference. Only authored fictional fixtures are sent upon explicit consent. No new third-party runtime dependency or clinical article release.

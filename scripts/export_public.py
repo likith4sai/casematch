@@ -16,7 +16,7 @@ FILES = (
     "apps/api/search_contract.py", "apps/api/corpus.py", "apps/api/context.py",
     "apps/api/features.py", "apps/api/alignment.py", "apps/api/offline_review.py",
     "apps/api/retrieval.py", "apps/api/semantic.py", "apps/api/rag.py",
-    "apps/api/local_llm.py", "apps/api/live.py", "apps/api/model_spec.json",
+    "apps/api/local_llm.py", "apps/api/live.py", "apps/api/hosted.py", "apps/api/model_spec.json",
     "apps/api/fixture_manifest.json", "apps/api/fixtures/cases.json",
     "scripts/prepare_model.py", "scripts/verify_artifacts.py",
     "THIRD_PARTY_NOTICES.md",

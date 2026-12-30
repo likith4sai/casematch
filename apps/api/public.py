@@ -19,6 +19,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .corpus import load_corpus
 from .features import extract
 from .live import LiveService, concepts
+from .hosted import HostedComparison, configured as hosted_configured, MODEL_LABEL
 from .offline_review import OfflineReview
 from .rag import comparison
 from .retrieval import RetrievalEngine, case_documents
@@ -52,6 +53,7 @@ dense = None
 engine = RetrievalEngine(documents)
 initialized = False
 live = LiveService()
+hosted = HostedComparison()
 # Only fixed, public topic metadata may be cached; no search identity or private content.
 cache = {}
 last_live = float("-inf")
@@ -106,7 +108,8 @@ def status():
         available = dense is not None
         return {"public_demo": True, "release_id": corpus.release_id, "corpus_kind": corpus.kind,
                 "case_count": len(cases), "retrieval": LABELS["hybrid" if available else "bm25"],
-                "generation": "unavailable", "generation_model": None,
+                "generation": "configured" if hosted_configured() else "unavailable",
+                "generation_model": MODEL_LABEL if hosted_configured() else None,
                 "semantic_state": "ready" if available else "unavailable",
                 "available_methods": ["bm25", "semantic", "hybrid"] if available else ["bm25"],
                 "embedding_model": "BAAI/bge-small-en-v1.5" if available else None,
@@ -114,7 +117,8 @@ def status():
     return bounded(values)
 
 class CompareInput(SearchInput):
-    selector: Literal["rules"]
+    selector: Literal["rules", "hosted"]
+    remote_ok: Literal[True] | None = None
 
 class LiveInput(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
@@ -146,6 +150,10 @@ async def features(request: Request):
 @app.post("/api/compare")
 async def compare(request: Request):
     data = await sample(request, CompareInput)
+    if data.selector == "hosted":
+        if data.remote_ok is not True:
+            raise HTTPException(422, "Confirm that the supplied fictional scenario and fictional passages may be sent to Cloudflare Workers AI.")
+        return await run_in_threadpool(bounded, lambda: hosted.compare(data.query, data.method, engine, corpus, review))
     return await run_in_threadpool(bounded, lambda: comparison(data.query, data.method, engine, corpus,
                                                              None, review=review, selector="rules"))
 

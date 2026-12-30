@@ -17,7 +17,7 @@ type Conflict = {concept:string; requested:'present'|'absent'; observed:'present
 type Match = {alignment:Alignment[]; rank:number; conflicts:Conflict[]; id:string; title:string; summary:string; tags:string[]; matched_terms:string[]; evidence_ids:string[]; source?:Source}
 type Evidence = {id:string; section:string; text:string; locator?:string}
 type Citation = {case_id:string;title:string;evidence_id:string;section:string;text:string;locator:string|null;matched_terms:string[];source:Source|null}
-type Comparison = {state:'grounded'|'abstained'|'unavailable';message:string;effective_method:Method|null;model:string|null;citations:Citation[]}
+type Comparison = {selector?:'rules'|'qwen'|'hosted'|'none';hosted_state?:'completed'|'fallback'|'not_needed';cached?:boolean;state:'grounded'|'abstained'|'unavailable';message:string;effective_method:Method|null;model:string|null;citations:Citation[]}
 type Detail = {id:string; title:string; summary:string; tags:string[]; evidence:Evidence[]; source?:Source}
 const fictionalExamples = [
   'Persistent dry cough, fatigue and patchy peripheral lung opacities',
@@ -56,6 +56,7 @@ function App({request,initialStatus,onEnd}:{request:Api;initialStatus:Status;onE
   const [status,setStatus] = useState<Status|null>(initialStatus)
   const [live,setLive] = useState(false)
   const publicDemo = initialStatus.public_demo === true
+  const hostedConfigured = publicDemo && status?.generation === 'configured'
   const [mutating,setMutating] = useState(false)
   const [ending,setEnding] = useState(false)
   const [confirmEnd,setConfirmEnd] = useState(false)
@@ -129,11 +130,11 @@ function App({request,initialStatus,onEnd}:{request:Api;initialStatus:Status;onE
     } catch(e){setError(e instanceof Error?e.message:'Search unavailable. Check the local server.')}
     finally{setLoading(false)}
   }
-  async function compare(selector:"rules"|"qwen") {
-    if(working || !submitted || !searchInfo || (selector==='qwen' && status?.generation!=='ready')) return
+  async function compare(selector:"rules"|"qwen"|"hosted") {
+    if(working || !submitted || !searchInfo || (selector==='qwen' && (publicDemo || status?.generation!=='ready')) || (selector==='hosted' && !hostedConfigured)) return
     setComparing(true);setComparison(null)
     try {
-      const value=await api<Comparison>('/api/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({selector,query:submitted,fictional_only:true,method:searchInfo.effective_method,...revision})})
+      const value=await api<Comparison>('/api/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({selector,query:submitted,fictional_only:true,method:searchInfo.effective_method,...(selector==='hosted'?{remote_ok:true}:{}),...revision})})
       setComparison(value)
     } catch(e) {
       if(privateMode && (e as {status?:number})?.status===409) {resetResults();setError('Collection changed. Refresh the collection and search again.');return}
@@ -195,15 +196,17 @@ function App({request,initialStatus,onEnd}:{request:Api;initialStatus:Status;onE
         <div className="report-line"><strong>{report.id}</strong> <span>{report.title}</span></div>
         <EvidenceMap rows={report.alignment} onOpen={id=>openCase(report.id,id)}/>
         <div className="section-head selector-head"><div><h3>Key passages across reports</h3>
-          <p>Show passages that cover the most findings with minimal repetition.{status?.generation==='ready' && ' Qwen can also select from the same eligible passages.'}</p></div>
+          <p>Show passages that cover the most findings with minimal repetition.{!publicDemo && status?.generation==='ready' && ' Qwen can also select from the same eligible passages.'}</p></div>
           <div className="case-actions">
-            <button type="button" className="primary" onClick={()=>compare('rules')} disabled={working}>Show key passages</button>
-            {status?.generation==='ready'&&<button type="button" className="evidence-button" onClick={()=>compare('qwen')} disabled={working}>Select with Qwen</button>}
+            {hostedConfigured&&<button type="button" className="primary" onClick={()=>compare('hosted')} disabled={working}>Compare with hosted AI</button>}
+            <button type="button" className={hostedConfigured?"evidence-button":"primary"} onClick={()=>compare('rules')} disabled={working}>Show key passages</button>
+            {!publicDemo&&status?.generation==='ready'&&<button type="button" className="evidence-button" onClick={()=>compare('qwen')} disabled={working}>Select with Qwen</button>}
           </div></div>
         <div aria-live="polite">{comparing&&<p className="rag-state">Selecting source passages…</p>}
-        {status?.generation!=='ready'&&<p className="rag-meta">{publicDemo?'Rule-based, citation-linked source selection. Qwen is available in the separate local research install only.':privateMode?'Rule-based source selection. Qwen is intentionally disabled.':'Qwen is unavailable. Rule-based selection is ready.'}</p>}
+        {hostedConfigured&&<p className="rag-meta">Hosted AI: {status?.generation_model}. Clicking the AI button agrees to send only the selected fictional scenario and eligible invented passages to Cloudflare Workers AI. Citations are validated locally on the hosted server; rules are used if inference is unavailable.</p>}
+        {!hostedConfigured&&status?.generation!=='ready'&&<p className="rag-meta">{publicDemo?'Rule-based, citation-linked source selection. Hosted AI is not configured.':privateMode?'Rule-based source selection. Qwen is intentionally disabled.':'Qwen is unavailable. Rule-based selection is ready.'}</p>}
         {comparison&&<><p className={comparison.state==='grounded'?'rag-state':'retrieval-warning'}>{comparison.message}</p>
-          {comparison.effective_method&&<p className="rag-meta">Retrieval: {methodLabels[comparison.effective_method]}{comparison.model?' · '+comparison.model:''}</p>}
+          {comparison.effective_method&&<p className="rag-meta">Retrieval: {methodLabels[comparison.effective_method]}{comparison.model?' · '+comparison.model:''}{comparison.cached?' · Cached comparison':''}</p>}
           {comparison.state==='grounded'&&<div className="rag-citations">{comparison.citations.map((citation,index)=><article key={citation.evidence_id} className="rag-citation">
             <div className="match-meta"><span className="rank">[{index+1}]</span><span>{citation.evidence_id}</span></div>
             <h3>{citation.title}</h3><p>{citation.text}</p>
@@ -225,7 +228,7 @@ function App({request,initialStatus,onEnd}:{request:Api;initialStatus:Status;onE
         </aside>
       </div>
       </>}
-      <footer>{publicDemo?<><span>CaseMatch · Public portfolio demonstration</span><span><a href="https://github.com/likith4sai/casematch/tree/restart/local-first" target="_blank" rel="noreferrer">Source &amp; local workspace ↗</a> · No public imports</span></>:<><span>CaseMatch · Local research prototype</span><span>{privateMode?'In-memory private session':live?'Live private preview':literature?'Private literature preview':'Fictional evidence only'} · No submitted queries written to disk</span></>}</footer>
+      <footer>{publicDemo?<><span>CaseMatch · Public portfolio demonstration</span><span><a href="https://github.com/likith4sai/casematch" target="_blank" rel="noreferrer">Source &amp; local workspace ↗</a> · No public imports</span></>:<><span>CaseMatch · Local research prototype</span><span>{privateMode?'In-memory private session':live?'Live private preview':literature?'Private literature preview':'Fictional evidence only'} · No submitted queries written to disk</span></>}</footer>
     </main>
   </div>
 }
