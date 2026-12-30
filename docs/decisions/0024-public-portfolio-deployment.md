@@ -1,0 +1,23 @@
+# ADR 0024 — Isolated public portfolio deployment (F7)
+
+Accepted 2026-12-30. F6B local architecture and F5 frozen test artifacts remain unchanged.
+
+## Options and constraints
+
+- [Vercel Functions limits](https://vercel.com/docs/functions/limitations) and [Python runtime](https://vercel.com/docs/functions/runtimes/python): standard Python bundle limit 500 MB, Hobby Fluid Compute 2 GB/1 vCPU. [Hobby plan](https://vercel.com/docs/plans/hobby) is suitable for personal, non-commercial work within its bundled allowances. The owner's Vercel team was verified as Hobby. No paid features, integrations, billing changes, database, external AI inference, or large-function beta enabled.
+- [Hugging Face Spaces overview](https://huggingface.co/docs/hub/spaces-overview): current compute-space creation requires a paid account even though CPU Basic capacity is listed as free; do not assume eligibility. [Render free services](https://render.com/docs/free): sleeps at idle, shared monthly instance hours; not selected. [Cloudflare Workers limits](https://developers.cloudflare.com/workers/platform/limits/): free CPU budget not suitable for the existing Python native ML runtime, and former Workers AI authorization failed. Avoid another provider rewrite.
+- BGE pinned model is about 67 MB. Local BGE initialization and embedding of 40 synthetic titles together stayed under 286,000 KiB max RSS (implementation host, not Vercel). Qwen GGUF alone is ~429 MB; with the embedding model and Python dependencies it exceeds the standard Python function size budget. Qwen remains local, not simulated in public.
+- [NCBI E-utilities guidelines](https://www.ncbi.nlm.nih.gov/books/NBK25497/): 3 requests/second/IP without a key; contact/registration and fair use requirements. Serverless process locks are not global across replicas. [Vercel WAF limitations](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting): counters are regional, not a guarantee of upstream global quotas. Public site uses Europe PMC metadata API only, with finite supplied topics, a five-second per-instance courtesy cooldown, bounded requests, no retries, and 5-minute per-instance caching of successful topic/method responses; PubMed direct links support independent discovery. Full federated PubMed API remains in the local installation. This is not a scalable upstream quota mechanism; never present it as one.
+- [EMBL-EBI terms](https://www.ebi.ac.uk/about/terms-of-use/) and [NCBI policies](https://www.ncbi.nlm.nih.gov/home/about/policies/): respect attribution and source-owner rights. Public bibliographic metadata and original links only. No abstracts, source text, real patient reports, copyrighted full text, private corpus or unpublished screening output. Independent source-specific review is still required before any public reuse of clinical evidence.
+
+## Selected architecture
+
+- Distinct FastAPI entrypoint `apps.api.public:app`; no import of local main or private workspace, no route for import or live evidence, no session, no token, no Qwen selector. Fixed authored case and topic allowlists checked on the server. Cross-origin rejection, bounded JSON, trusted hosts, nonblocking per-instance inference admission, no-store responses, CSP and other security headers. No query or document persistence by CaseMatch. Host/providers can log requests.
+- Reuse manifest-verified original five fictional fixtures, actual pinned local ONNX BGE model, BM25/RRF, existing context extraction and evidence alignment, rule-based canonical source selection. Search comparison can abstain rather than invent passages. The old local API and its Windows launches continue as before.
+- Frontend uses the status contract to show distinct public-only UI; no misleading local inference or Qwen claims. Six fixed live topics and five fixed case scenarios, including a negation and an unsupported example.
+- Build a fresh allowlisted directory with `scripts/export_public.py`; never deploy full Git working tree. Vercel fetches and verifies pinned model only during build, not user requests. Pinned Python 3.12, build frontend from existing lockfile. The deployment is an independent source-upload release, not automatically linked to GitHub, and is reproducible with the export script and normal Vercel CLI. No main branch merge.
+- Free hobby deployment is for a portfolio, not a clinical system, high availability proof, or hospital-ready service. Cold starts, provider outages, finite allowed sample set, process-local admission/cache, possible rank irrelevance, quota exhaustion and no public clinical RAG remain explicit limitations.
+
+## Evidence
+
+See [F7 deployment validation](../f7-deployment.md) for actual build, model and live browser checks.

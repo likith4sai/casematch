@@ -1,0 +1,44 @@
+{
+  "description": "Original fictional development examples written before F6B changes. Labels mean explicit compatible wording with no detected conflicting polarity/side, not clinical equivalence. Reports not marked eligible should be withheld by conservative private retrieval. These are deliberately small, designed contrasts; not independent or test/generalization evidence.",
+  "scenarios": [
+    {"id":"documentation", "query":"No rash and no nausea.", "reports":[
+      {"id":"clear","text":"The fictional adult explicitly denied rash and nausea.","eligible":true,"links":["no rash","no nausea"]},
+      {"id":"missing","text":"The notes did not mention rash or nausea. The chart was incomplete.","eligible":false,"links":[]},
+      {"id":"omitted","text":"Rash and nausea were not documented in the note.","eligible":false,"links":[]}]},
+    {"id":"posthistory","query":"Palpitations and fatigue.", "reports":[
+      {"id":"current","text":"The fictional adult currently reported palpitations and fatigue.","eligible":true,"links":["palpitations","fatigue"]},
+      {"id":"remote","text":"Palpitations were a past medical history. Fatigue was not recorded.","eligible":false,"links":[]},
+      {"id":"unrelated","text":"The fictional adult developed abdominal distension and vomiting.","eligible":false,"links":[]}]},
+    {"id":"synonym","query":"Difficulty swallowing.", "reports":[
+      {"id":"alias","text":"The fictional adult experienced dysphagia during the episode.","eligible":true,"links":["dysphagia"]},
+      {"id":"negated","text":"The fictional adult denied difficulty swallowing.","eligible":false,"links":[]},
+      {"id":"unrelated","text":"The fictional adult described vertigo and imbalance.","eligible":false,"links":[]}]},
+    {"id":"family", "query":"Tinnitus and headache.", "reports":[
+      {"id":"current","text":"The adult reported tinnitus. The adult developed headache.","eligible":true,"links":["tinnitus","headache"]},
+      {"id":"other","text":"The patient's sister reported tinnitus and headache.","eligible":false,"links":[]},
+      {"id":"unknown","text":"There was no record of tinnitus. Headache was not mentioned.","eligible":false,"links":[]}]},
+    {"id":"side","query":"Right upper limb weakness.", "reports":[
+      {"id":"right","text":"The adult reported right arm weakness during the episode.","eligible":true,"links":["arm weakness"]},
+      {"id":"left","text":"The adult reported left arm weakness during the episode.","eligible":false,"links":[]},
+      {"id":"unrelated","text":"The adult reported chest tightness during the episode.","eligible":false,"links":[]}]},
+    {"id":"mixedpolarity","query":"Wheezing and chest tightness.", "reports":[
+      {"id":"clear","text":"The adult had wheezing with chest tightness.","eligible":true,"links":["wheezing","chest tightness"]},
+      {"id":"mixed","text":"The adult had wheezing and chest tightness. The adult denied wheezing.","eligible":false,"links":[]},
+      {"id":"unrelated","text":"The adult reported palpitations and fatigue.","eligible":false,"links":[]}]},
+    {"id":"negation", "query":"No abdominal pain.", "reports":[
+      {"id":"explicit","text":"The adult explicitly denied belly pain. The adult reported nausea.","eligible":true,"links":["no abdominal pain"]},
+      {"id":"positive","text":"The adult reported abdominal pain and nausea.","eligible":false,"links":[]},
+      {"id":"uncertain","text":"Abdominal pain could not be ruled out.","eligible":false,"links":[]}]},
+    {"id":"partial","query":"Dry cough and dyspnea.", "reports":[
+      {"id":"full","text":"The adult reported nonproductive cough and breathlessness.","eligible":true,"links":["dry cough","dyspnea"]},
+      {"id":"partial","text":"The adult described shortness of breath. The note had no mention of dry cough.","eligible":true,"links":["dyspnea"]},
+      {"id":"generic","text":"The adult underwent imaging and had fatigue.","eligible":false,"links":[]}]},
+    {"id":"unsupported","query":"No dizziness.", "reports":[
+      {"id":"missing","text":"Dizziness was not recorded in the notes.","eligible":false,"links":[]},
+      {"id":"other","text":"The adult's brother denied dizziness.","eligible":false,"links":[]},
+      {"id":"opposite","text":"The adult experienced dizziness.","eligible":false,"links":[]}]},
+    {"id":"limitedvocab","query":"Blue toenail discoloration.", "reports":[
+      {"id":"literal","text":"The fictional adult had blue toenail discoloration.","eligible":false,"links":[]},
+      {"id":"unrelated","text":"The fictional adult reported cough and fatigue.","eligible":false,"links":[]}]}
+  ]
+}

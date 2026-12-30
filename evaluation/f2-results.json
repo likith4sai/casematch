@@ -1,0 +1,280 @@
+{
+  "challenge_sha256": "8428bd99bd4de567b97c4b7fcd579f586749d7c0d14565ba34aa4899f494cab7",
+  "examples": 44,
+  "assertion_counts": {
+    "present": 34,
+    "absent": 20,
+    "other": 3,
+    "historical": 6,
+    "uncertain": 5
+  },
+  "assertion_on_gold": {
+    "original": {
+      "correct": 62,
+      "total": 68,
+      "correct_by_class": {
+        "present": 32,
+        "absent": 17,
+        "other": 3,
+        "historical": 5,
+        "uncertain": 5
+      },
+      "errors": [
+        [
+          18,
+          "present",
+          "historical"
+        ],
+        [
+          19,
+          "present",
+          "historical"
+        ],
+        [
+          35,
+          "absent",
+          "uncertain"
+        ],
+        [
+          38,
+          "historical",
+          "present"
+        ],
+        [
+          67,
+          "absent",
+          "present"
+        ],
+        [
+          68,
+          "absent",
+          "present"
+        ]
+      ]
+    },
+    "f2": {
+      "correct": 66,
+      "total": 68,
+      "correct_by_class": {
+        "present": 33,
+        "absent": 19,
+        "other": 3,
+        "historical": 6,
+        "uncertain": 5
+      },
+      "errors": [
+        [
+          19,
+          "present",
+          "historical"
+        ],
+        [
+          35,
+          "absent",
+          "uncertain"
+        ]
+      ]
+    },
+    "medspacy": {
+      "correct": 48,
+      "total": 68,
+      "correct_by_class": {
+        "present": 28,
+        "absent": 13,
+        "other": 3,
+        "historical": 1,
+        "uncertain": 3
+      },
+      "errors": [
+        [
+          9,
+          "present",
+          "historical"
+        ],
+        [
+          10,
+          "uncertain",
+          "present"
+        ],
+        [
+          11,
+          "absent",
+          "present"
+        ],
+        [
+          12,
+          "absent",
+          "present"
+        ],
+        [
+          13,
+          "present",
+          "absent"
+        ],
+        [
+          18,
+          "present",
+          "historical"
+        ],
+        [
+          19,
+          "present",
+          "historical"
+        ],
+        [
+          20,
+          "historical",
+          "present"
+        ],
+        [
+          21,
+          "historical",
+          "present"
+        ],
+        [
+          24,
+          "historical",
+          "absent"
+        ],
+        [
+          25,
+          "present",
+          "absent"
+        ],
+        [
+          35,
+          "absent",
+          "uncertain"
+        ],
+        [
+          37,
+          "absent",
+          "present"
+        ],
+        [
+          38,
+          "historical",
+          "present"
+        ],
+        [
+          42,
+          "uncertain",
+          "present"
+        ],
+        [
+          45,
+          "absent",
+          "present"
+        ],
+        [
+          50,
+          "present",
+          "other"
+        ],
+        [
+          66,
+          "historical",
+          "present"
+        ],
+        [
+          67,
+          "absent",
+          "present"
+        ],
+        [
+          68,
+          "absent",
+          "present"
+        ]
+      ]
+    }
+  },
+  "extraction": {
+    "mention": {
+      "correct": 85,
+      "predicted": 85,
+      "expected": 85,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "mention_state": {
+      "correct": 83,
+      "predicted": 85,
+      "expected": 85,
+      "precision": 0.9765,
+      "recall": 0.9765,
+      "f1": 0.9765
+    },
+    "test_status": {
+      "correct": 17,
+      "predicted": 17,
+      "expected": 17,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "onset": {
+      "correct": 7,
+      "predicted": 7,
+      "expected": 7,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "duration": {
+      "correct": 11,
+      "predicted": 11,
+      "expected": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "side": {
+      "correct": 6,
+      "predicted": 6,
+      "expected": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "error_rows": [
+    [
+      13,
+      "mention_state"
+    ],
+    [
+      23,
+      "mention_state"
+    ]
+  ],
+  "external_binary_negation": {
+    "input_sha256": "cf9e0f5254251ee4735e830cc9dba7bda3387cbaa49983ea7a9d28880c4231a3",
+    "targets": 11,
+    "error_indices": {
+      "original": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "f2": [
+        3,
+        10,
+        11
+      ],
+      "medspacy": [
+        10
+      ]
+    }
+  },
+  "comparison_versions": {
+    "medspacy": "1.3.1",
+    "spacy": "3.8.21"
+  }
+}

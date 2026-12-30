@@ -1,21 +1,31 @@
-# V1 architecture
+# Current architecture
 
-Status: selected direction, conditional on feasibility gates; not yet implemented.
+[Portfolio overview](../README.md) · [Local workflows](local-workflows.md) · [Decision records](decisions/)
 
-## Offline
-Use supported NCBI APIs to acquire published case reports; individually check license, attribution, privacy and source IDs. Extract case sections into token-aware passages (no blind truncation). Deduplicate by article and case. Build BM25 and normalized embedding artifacts, with deterministic case/passage/row identifiers. Bulk processing runs in Kaggle CPU/GPU, Colab backup. Baseline MiniLM; record model/tokenizer revision, quantization, pooling and normalization.
+CaseMatch is a local-first clinical literature research prototype with a deliberately narrower public portfolio deployment. All three workflows share React/TypeScript and Python retrieval/context modules, but the public API has a separate entrypoint and a fixed source allowlist.
 
-## Online
-React + TypeScript + Vite, Tailwind and shadcn/ui. A Web Worker will run query inference and retrieval with Transformers.js/ONNX WASM; optional WebGPU only after benchmarking. BM25 case ranks and dense passage ranks grouped by case combine via reciprocal rank fusion. Return up to ten unique cases; scores are relevance ranks, not probabilities.
+| Execution mode | Source scope | Evidence scope | Boundary |
+|---|---|---|---|
+| Public demo | 5 fictional cases and fixed-topic Europe PMC search | Rules over fictional canonical passages only | Hosted FastAPI; no arbitrary descriptions, private import or live evidence routes |
+| Local research | Default fictional cases; optional 21-report private preview; opt-in Europe PMC and PubMed | Canonical fictional or screened local observations; optional individually screened PMC excerpts | Loopback, explicit remote consent, no real patient data |
+| Private workspace | User-imported fictional TXT/CSV | Exact imported spans; rules only | Separate loopback port, local access code and expiring RAM session |
 
-Hono + Zod API (Node locally; Cloudflare Workers in production). Static assets and API share an origin on Workers with Static Assets. API receives bounded case input and selected passage IDs with release ID; load canonical evidence from the matching static release, never trust client-supplied passages. Build bounded context, call a provider adapter (mock fixtures first; Workers AI GPT-OSS 20B candidate), validate structured output and citation IDs before displaying. Never persist user-submitted case text. No private patient data allowed. Retrieval remains usable on quota exhaustion or inference errors; lexical-only fallback clearly labeled if dense search fails.
+## Retrieval and comparison
 
-## Release formats
-Offline: XML source, JSONL acquisition and judgment records, Parquet cases/passages, NumPy arrays (checkpoint). Browser: versioned JSON metadata and sharded evidence, Float32 little-endian matrix, explicit passage-row ID mapping, serialized BM25 index. Manifest records corpus and model revisions, schema, dimensions, tokenizer/pooling/normalization, provenance, pipeline commit, file sizes and hashes. Exact index format to be tested before freezing.
-Canonical release manifests and search evidence must refer to the same version; reject unknown release/IDs. Publish only eligible artifacts. The hosting file/count budget includes model and WASM assets, not just corpus files.
+- The corpus loader validates the manifest, shape, provenance and stable case/evidence IDs. The optional local BGE-small-en-v1.5 model produces normalized 384-dimensional embeddings with pinned ONNX files. BM25, exact cosine and reciprocal rank fusion (k=60) provide the selectable rankings. Inference failure is explicit; lexical retrieval remains available.
+- Structured feature extraction uses a limited vocabulary and contextual cues for polarity, uncertainty, history, onset, timing, laterality and investigations. The alignment view separates supported shared findings from detected contradictions and unknowns. Its labels are wording-based heuristics, not clinical probabilities.
+- The private workspace indexes bounded imported reports, retains source offsets and suppresses ranked candidates without supported recognized findings or with detected polarity/side conflict. A valid match may be withheld.
+- Passage comparison returns bounded canonical source observations, not free-form clinical answers. Optional **local-only** Qwen selects passage IDs using constrained output; invalid IDs and unsupported output fail closed. Rules remain available when generation is unavailable. Citation text/identity and factual support are evaluated separately.
+- Public live discovery ranks publication titles and links to original records, without clinical-text acquisition. Local federated discovery queries the official Europe PMC and PubMed APIs; returned metadata is screened and deduplicated by identifiers. Optional local dynamic comparison separately screens selected PMC records for documented eligibility; failed screens are not citations. License and consent screening are not clinical/privacy approval.
 
-## Planned structure
-`apps/web`, `apps/api`, `packages/retrieval`, `packages/contracts`, `pipelines`, `notebooks`, `evaluation`, `artifacts/manifests`, `tests`, `schemas`, `scripts`, `docs`, `.github/workflows`. Add directories when actual code needs them. Dependency pins and CI configuration are Phase 1 work.
+## Deployment and lifecycle
 
-## Deferred
-No database, accounts, institutional workspaces, custom model training, reranker, multimodal analysis or agent framework in V1. Revisit only if evidence supports a change or in V2.
+- The local launcher binds to loopback. The separate private mode uses an access code and expiring single-owner session, in-memory collection and explicit remove/clear/end operations; it has no remote providers or Qwen. It does not offer hospital identity management, secure erasure or permission to process real patient data.
+- The public deployment uses an allowlisted source export and a pinned model downloaded and verified at build time; the repository, private corpus, uploaded documents, evaluation datasets and Qwen artifacts are not uploaded. The separate public entrypoint accepts only supplied hypothetical scenarios and topic phrases. The provider metadata route is bounded and cached; hosting quotas and provider availability still apply.
+- There is no application database or query persistence. Provider and hosting logs are outside the application's control. See the release audit and F7 deployment notes for the actual validation scope.
+
+## Research configuration versus deployed configuration
+
+The R2MED PMC-Clinical benchmark evaluated full-corpus candidate retrieval, passage segmentation and reranking. It is **not** a benchmark of title-only discovery or the small public fixture corpus. The F3A research lead did not generalize across the frozen F5 metrics; neither the experimental candidate pipeline nor the additional biomedical reranker was promoted. The app retains the measured, bounded architecture; the F6B private gate was evaluated separately with fresh authored examples.
+
+See [F5 results](f5-results.md), [F6B validation](f6b-validation.md) and [F7 release boundary](f7-deployment.md). Earlier implementation history is retained in the decision records. No public clinical dataset, hospital deployment, clinical validation or general-purpose clinical answer generation is claimed.

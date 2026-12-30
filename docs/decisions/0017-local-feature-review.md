@@ -1,0 +1,9 @@
+# ADR 0017 — Local feature review before ranking experiments
+
+The baseline is restart/local-first at 1dd818d8. The F2 preview uses the original alias patterns and context rules plus a separate vocabulary, additional clause resets and bounded modifier attachment. The existing eligibility and retrieval logic is untouched. The user may inspect proposed mentions without searching or authorizing an external request. A feature is a rule match in a fictional description, never a confirmed fact about a person.
+
+The [ConText paper](https://pubmed.ncbi.nlm.nih.gov/19435614/) motivates separate attention to temporality, experiencer and negation. We compared the [medspaCy](https://github.com/medspacy/medspacy) English ConText component in a separate Python environment with blank spaCy, its sentencizer and the default 102 context rules. No pretrained NLP model was needed. [negspacy's external test cases](https://github.com/jenojp/negspacy/blob/d5f322450b60f07ec9d93dbcb01f4ab6113740b3/tests/test_scispacy_dep.py) provide a small out-of-project check on binary negation.
+
+The two evaluation sets disagree on the best assertion method. medspaCy performed better on the external binary examples and worse on the authored five-state challenge. A clean experimental environment installed 70 packages and occupied about 218 MiB including its environment. This is not a measurement of incremental production overhead. Keep the existing dependency set. Reconsider medspaCy on a larger, independently annotated English assertion set, particularly for post-negation and disambiguating clauses. See [validation](../f2-validation.md).
+
+The optional preview is separate from any live query. If used for candidate expansion later, start with user-reviewed positive terms only, keep ambiguous, conflicting, family and past states separate, and measure known-target recall on the development split. Never send a narrative automatically. Keep F1 test rankings reserved.

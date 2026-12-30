@@ -1,0 +1,6 @@
+# Optional CPU-only semantic retrieval; pinned inference stack.
+fastembed==0.10.0
+numpy==2.5.5
+onnxruntime==1.32.0
+tokenizers==0.23.3
+huggingface-hub==2.8.0

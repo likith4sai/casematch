@@ -1,0 +1,4 @@
+-r requirements.txt
+httpx==0.28.1
+# Existing ML dependency used by synthetic vector/index regression tests.
+numpy==2.5.5

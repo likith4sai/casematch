@@ -1,0 +1,354 @@
+{
+  "challenge_sha256": "a48c968028587af8af5b0dd10623e51dd59fddc682316e9f1f66478d38514c7e",
+  "annotations_sha256": "4e1de5e95c4bcdb4f78656b4addbc38b0d04d622ad34e4f808625f5f54d37181",
+  "model_spec_sha256": "b3f74d7c046d40852843c2865c4b03f55f5e7ac7a1dad57993f837be215b53d4",
+  "model_calls": 10,
+  "totals": {
+    "rules": {
+      "selected": 10,
+      "eligible_selected": 10,
+      "claims": 19,
+      "supported": 19,
+      "covered": 19,
+      "available": 20,
+      "answered": 10,
+      "correct_abstention": 2
+    },
+    "qwen": {
+      "selected": 19,
+      "eligible_selected": 19,
+      "claims": 28,
+      "supported": 28,
+      "covered": 19,
+      "available": 20,
+      "answered": 10,
+      "correct_abstention": 2
+    }
+  },
+  "rows": [
+    {
+      "id": "auditory-history",
+      "options": 2,
+      "called": true,
+      "qwen_path_seconds": 2.21,
+      "state": "grounded",
+      "rules": {
+        "selected": 1,
+        "eligible_selected": 1,
+        "claims": 2,
+        "supported": 2,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      },
+      "qwen": {
+        "selected": 2,
+        "eligible_selected": 2,
+        "claims": 3,
+        "supported": 3,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      }
+    },
+    {
+      "id": "respiratory-negation",
+      "options": 2,
+      "called": true,
+      "qwen_path_seconds": 1.753,
+      "state": "grounded",
+      "rules": {
+        "selected": 1,
+        "eligible_selected": 1,
+        "claims": 2,
+        "supported": 2,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      },
+      "qwen": {
+        "selected": 2,
+        "eligible_selected": 2,
+        "claims": 3,
+        "supported": 3,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      }
+    },
+    {
+      "id": "explicit-absence",
+      "options": 2,
+      "called": true,
+      "qwen_path_seconds": 2.245,
+      "state": "grounded",
+      "rules": {
+        "selected": 1,
+        "eligible_selected": 1,
+        "claims": 2,
+        "supported": 2,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      },
+      "qwen": {
+        "selected": 2,
+        "eligible_selected": 2,
+        "claims": 3,
+        "supported": 3,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      }
+    },
+    {
+      "id": "cardiac-uncertainty",
+      "options": 2,
+      "called": true,
+      "qwen_path_seconds": 2.297,
+      "state": "grounded",
+      "rules": {
+        "selected": 1,
+        "eligible_selected": 1,
+        "claims": 2,
+        "supported": 2,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      },
+      "qwen": {
+        "selected": 2,
+        "eligible_selected": 2,
+        "claims": 3,
+        "supported": 3,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      }
+    },
+    {
+      "id": "gastro-history",
+      "options": 2,
+      "called": true,
+      "qwen_path_seconds": 2.046,
+      "state": "grounded",
+      "rules": {
+        "selected": 1,
+        "eligible_selected": 1,
+        "claims": 2,
+        "supported": 2,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      },
+      "qwen": {
+        "selected": 2,
+        "eligible_selected": 2,
+        "claims": 3,
+        "supported": 3,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      }
+    },
+    {
+      "id": "ocular-phrase",
+      "options": 2,
+      "called": true,
+      "qwen_path_seconds": 1.867,
+      "state": "grounded",
+      "rules": {
+        "selected": 1,
+        "eligible_selected": 1,
+        "claims": 2,
+        "supported": 2,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      },
+      "qwen": {
+        "selected": 2,
+        "eligible_selected": 2,
+        "claims": 3,
+        "supported": 3,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      }
+    },
+    {
+      "id": "nonpatient",
+      "options": 1,
+      "called": true,
+      "qwen_path_seconds": 1.82,
+      "state": "grounded",
+      "rules": {
+        "selected": 1,
+        "eligible_selected": 1,
+        "claims": 1,
+        "supported": 1,
+        "covered": 1,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      },
+      "qwen": {
+        "selected": 1,
+        "eligible_selected": 1,
+        "claims": 1,
+        "supported": 1,
+        "covered": 1,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      }
+    },
+    {
+      "id": "compound-cue",
+      "options": 2,
+      "called": true,
+      "qwen_path_seconds": 2.594,
+      "state": "grounded",
+      "rules": {
+        "selected": 1,
+        "eligible_selected": 1,
+        "claims": 2,
+        "supported": 2,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      },
+      "qwen": {
+        "selected": 2,
+        "eligible_selected": 2,
+        "claims": 3,
+        "supported": 3,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      }
+    },
+    {
+      "id": "swallowing",
+      "options": 2,
+      "called": true,
+      "qwen_path_seconds": 2.614,
+      "state": "grounded",
+      "rules": {
+        "selected": 1,
+        "eligible_selected": 1,
+        "claims": 2,
+        "supported": 2,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      },
+      "qwen": {
+        "selected": 2,
+        "eligible_selected": 2,
+        "claims": 3,
+        "supported": 3,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      }
+    },
+    {
+      "id": "cough-negative-only",
+      "options": 2,
+      "called": true,
+      "qwen_path_seconds": 2.412,
+      "state": "grounded",
+      "rules": {
+        "selected": 1,
+        "eligible_selected": 1,
+        "claims": 2,
+        "supported": 2,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      },
+      "qwen": {
+        "selected": 2,
+        "eligible_selected": 2,
+        "claims": 3,
+        "supported": 3,
+        "covered": 2,
+        "available": 2,
+        "answered": 1,
+        "correct_abstention": 0
+      }
+    },
+    {
+      "id": "absent-only-pool",
+      "options": 0,
+      "called": false,
+      "qwen_path_seconds": 0.001,
+      "state": "abstained",
+      "rules": {
+        "selected": 0,
+        "eligible_selected": 0,
+        "claims": 0,
+        "supported": 0,
+        "covered": 0,
+        "available": 0,
+        "answered": 0,
+        "correct_abstention": 1
+      },
+      "qwen": {
+        "selected": 0,
+        "eligible_selected": 0,
+        "claims": 0,
+        "supported": 0,
+        "covered": 0,
+        "available": 0,
+        "answered": 0,
+        "correct_abstention": 1
+      }
+    },
+    {
+      "id": "unrelated-pool",
+      "options": 0,
+      "called": false,
+      "qwen_path_seconds": 0.001,
+      "state": "abstained",
+      "rules": {
+        "selected": 0,
+        "eligible_selected": 0,
+        "claims": 0,
+        "supported": 0,
+        "covered": 0,
+        "available": 0,
+        "answered": 0,
+        "correct_abstention": 1
+      },
+      "qwen": {
+        "selected": 0,
+        "eligible_selected": 0,
+        "claims": 0,
+        "supported": 0,
+        "covered": 0,
+        "available": 0,
+        "answered": 0,
+        "correct_abstention": 1
+      }
+    }
+  ]
+}

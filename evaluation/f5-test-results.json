@@ -1,0 +1,370 @@
+{
+  "protocol": "CaseMatch F5 locked test v1",
+  "plan_sha256": "c17f12e0a733b5f3f297592da5f6d4ab443b45cca4c9eb0841e7c2c2a3976904",
+  "split_sha256": "084412dc624c9944a1f571252d29f57b21a7f75c23e16336e514a1877b16c52d",
+  "n_reserved": 90,
+  "n_eligible": 87,
+  "groups": 84,
+  "excluded_no_other_positive": 3,
+  "known_positive_pairs": 167,
+  "candidate_runtime": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "threadpoolctl": "3.6.0"
+  },
+  "candidate_elapsed_seconds": 38.45,
+  "metrics": {
+    "bm25": {
+      "hit1": 0.08046,
+      "mrr10": 0.14896,
+      "recall10": 0.175287,
+      "ndcg10": 0.133119,
+      "recall20": 0.26341,
+      "hit20": 0.390805,
+      "queries_with_hit20": 34,
+      "queries_with_hit10": 24,
+      "order_sha256": "948c7708ae4c833d8d0e9cc876c21dac84be09184aede9f1dad71fde6ef64201"
+    },
+    "bge_on_bm25": {
+      "hit1": 0.126437,
+      "mrr10": 0.159912,
+      "recall10": 0.18295,
+      "ndcg10": 0.13377,
+      "recall20": 0.26341,
+      "hit20": 0.390805,
+      "queries_with_hit20": 34,
+      "queries_with_hit10": 24,
+      "order_sha256": "df45bd6b304957a6093f81b374b13eb92c4b506a31167a9b429591fcbd3cde90"
+    },
+    "rrf_on_bm25": {
+      "hit1": 0.114943,
+      "mrr10": 0.158105,
+      "recall10": 0.181034,
+      "ndcg10": 0.142451,
+      "recall20": 0.26341,
+      "hit20": 0.390805,
+      "queries_with_hit20": 34,
+      "queries_with_hit10": 24,
+      "order_sha256": "f44717b133c08b90fcf0b283b7e442667dfc8f1b7255d811ddc21e31973cf087"
+    },
+    "candidate_rrf": {
+      "hit1": 0.057471,
+      "mrr10": 0.114491,
+      "recall10": 0.151341,
+      "ndcg10": 0.1037,
+      "recall20": 0.198276,
+      "hit20": 0.298851,
+      "queries_with_hit20": 26,
+      "queries_with_hit10": 21,
+      "order_sha256": "228e0eab496a3d9442b8cbd4709413ecadc9919e637baef6508731c9c6a99a17"
+    },
+    "candidate_plus_head": {
+      "hit1": 0.045977,
+      "mrr10": 0.118979,
+      "recall10": 0.146552,
+      "ndcg10": 0.105187,
+      "recall20": 0.198276,
+      "hit20": 0.298851,
+      "queries_with_hit20": 26,
+      "queries_with_hit10": 21,
+      "order_sha256": "b5bafe6d5add280269d4a176d508e1f3920002d87a2c0e51b26f52ea1ebf6b30"
+    },
+    "bge_mean2": {
+      "hit1": 0.126437,
+      "mrr10": 0.166119,
+      "recall10": 0.163793,
+      "ndcg10": 0.12802,
+      "recall20": 0.198276,
+      "hit20": 0.298851,
+      "queries_with_hit20": 26,
+      "queries_with_hit10": 23,
+      "order_sha256": "54e4f9642de797dd6876004547310858c912c0fd55b53bd1f209b96a691ca571"
+    }
+  },
+  "paired": {
+    "bge_mean2_vs_rrf_on_bm25": {
+      "ndcg10": {
+        "wins": 10,
+        "ties": 60,
+        "losses": 17,
+        "delta": -0.014431,
+        "group_bootstrap_95": [
+          -0.0573,
+          0.026885
+        ]
+      },
+      "mrr10": {
+        "wins": 10,
+        "ties": 65,
+        "losses": 12,
+        "delta": 0.008014,
+        "group_bootstrap_95": [
+          -0.044692,
+          0.060045
+        ]
+      },
+      "recall10": {
+        "wins": 5,
+        "ties": 73,
+        "losses": 9,
+        "delta": -0.017241,
+        "group_bootstrap_95": [
+          -0.07451,
+          0.039683
+        ]
+      },
+      "recall20": {
+        "wins": 5,
+        "ties": 65,
+        "losses": 17,
+        "delta": -0.065134,
+        "group_bootstrap_95": [
+          -0.132576,
+          0.0
+        ]
+      },
+      "hit20": {
+        "wins": 5,
+        "ties": 69,
+        "losses": 13,
+        "delta": -0.091954,
+        "group_bootstrap_95": [
+          -0.186047,
+          0.0
+        ]
+      }
+    },
+    "bge_mean2_vs_bm25": {
+      "ndcg10": {
+        "wins": 14,
+        "ties": 57,
+        "losses": 16,
+        "delta": -0.005099,
+        "group_bootstrap_95": [
+          -0.050296,
+          0.039277
+        ]
+      },
+      "mrr10": {
+        "wins": 14,
+        "ties": 60,
+        "losses": 13,
+        "delta": 0.017159,
+        "group_bootstrap_95": [
+          -0.044706,
+          0.082703
+        ]
+      },
+      "recall10": {
+        "wins": 7,
+        "ties": 70,
+        "losses": 10,
+        "delta": -0.011494,
+        "group_bootstrap_95": [
+          -0.068452,
+          0.046402
+        ]
+      },
+      "recall20": {
+        "wins": 5,
+        "ties": 65,
+        "losses": 17,
+        "delta": -0.065134,
+        "group_bootstrap_95": [
+          -0.132576,
+          0.0
+        ]
+      },
+      "hit20": {
+        "wins": 5,
+        "ties": 69,
+        "losses": 13,
+        "delta": -0.091954,
+        "group_bootstrap_95": [
+          -0.186047,
+          0.0
+        ]
+      }
+    },
+    "candidate_rrf_vs_bm25": {
+      "ndcg10": {
+        "wins": 9,
+        "ties": 64,
+        "losses": 14,
+        "delta": -0.029419,
+        "group_bootstrap_95": [
+          -0.065298,
+          0.003015
+        ]
+      },
+      "mrr10": {
+        "wins": 9,
+        "ties": 66,
+        "losses": 12,
+        "delta": -0.034469,
+        "group_bootstrap_95": [
+          -0.07914,
+          0.00544
+        ]
+      },
+      "recall10": {
+        "wins": 4,
+        "ties": 73,
+        "losses": 10,
+        "delta": -0.023946,
+        "group_bootstrap_95": [
+          -0.066479,
+          0.017241
+        ]
+      },
+      "recall20": {
+        "wins": 5,
+        "ties": 65,
+        "losses": 17,
+        "delta": -0.065134,
+        "group_bootstrap_95": [
+          -0.132576,
+          0.0
+        ]
+      },
+      "hit20": {
+        "wins": 5,
+        "ties": 69,
+        "losses": 13,
+        "delta": -0.091954,
+        "group_bootstrap_95": [
+          -0.186047,
+          0.0
+        ]
+      }
+    },
+    "bge_mean2_vs_candidate_plus_head": {
+      "ndcg10": {
+        "wins": 17,
+        "ties": 64,
+        "losses": 6,
+        "delta": 0.022833,
+        "group_bootstrap_95": [
+          -0.002955,
+          0.049454
+        ]
+      },
+      "mrr10": {
+        "wins": 17,
+        "ties": 65,
+        "losses": 5,
+        "delta": 0.04714,
+        "group_bootstrap_95": [
+          -0.000831,
+          0.096821
+        ]
+      },
+      "recall10": {
+        "wins": 3,
+        "ties": 83,
+        "losses": 1,
+        "delta": 0.017241,
+        "group_bootstrap_95": [
+          -0.005495,
+          0.04845
+        ]
+      },
+      "recall20": {
+        "wins": 0,
+        "ties": 87,
+        "losses": 0,
+        "delta": 0.0,
+        "group_bootstrap_95": [
+          0.0,
+          0.0
+        ]
+      },
+      "hit20": {
+        "wins": 0,
+        "ties": 87,
+        "losses": 0,
+        "delta": 0.0,
+        "group_bootstrap_95": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "pools": {
+    "bm25": {
+      "queries_with_hit100": 58,
+      "recall100": 0.522989,
+      "positive_pairs20": 47
+    },
+    "candidate_rrf": {
+      "queries_with_hit100": 57,
+      "recall100": 0.502874,
+      "positive_pairs20": 36
+    }
+  },
+  "membership": {
+    "new_positive_pairs": 10,
+    "lost_positive_pairs": 21,
+    "newly_covered_queries": 5,
+    "lost_covered_queries": 13,
+    "both_miss20": 48
+  },
+  "failure_counts": {
+    "rrf_on_bm25": {
+      "no_positive_in_pool": 53,
+      "positive_in_pool_but_none_in_top10": 10
+    },
+    "bge_mean2": {
+      "no_positive_in_pool": 61,
+      "positive_in_pool_but_none_in_top10": 3
+    }
+  },
+  "failure_examples": {
+    "lost_by_pool": {
+      "eligible_test_ordinal": 1,
+      "n_known_positives": 3,
+      "f1_first_positive_rank": 15,
+      "lead_first_positive_rank": null
+    },
+    "both_pool_miss": {
+      "eligible_test_ordinal": 2,
+      "n_known_positives": 1,
+      "f1_first_positive_rank": null,
+      "lead_first_positive_rank": null
+    },
+    "newly_recovered": {
+      "eligible_test_ordinal": 3,
+      "n_known_positives": 3,
+      "f1_first_positive_rank": null,
+      "lead_first_positive_rank": 5
+    },
+    "lead_ranking_miss": {
+      "eligible_test_ordinal": 6,
+      "n_known_positives": 2,
+      "f1_first_positive_rank": 13,
+      "lead_first_positive_rank": 19
+    }
+  },
+  "audit": {
+    "query_over512": 0,
+    "baseline_long": 1232,
+    "lead_long": 1129,
+    "extra": 1140,
+    "later_wins": 140
+  },
+  "neural_timing": {
+    "baseline_seconds": {
+      "median": 6.1268,
+      "p95": 6.9966,
+      "sum": 529.829
+    },
+    "lead_seconds": {
+      "median": 8.356,
+      "p95": 11.1427,
+      "sum": 731.243
+    }
+  },
+  "limitations": "Known-label other-publication retrieval on frozen shared corpus. No app promotion, clinical judgment or live-provider evaluation."
+}

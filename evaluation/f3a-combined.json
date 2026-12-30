@@ -1,0 +1,155 @@
+{
+  "protocol": "CaseMatch F3A development follow-up v1",
+  "partition": "development",
+  "n": 21,
+  "split_sha256": "084412dc624c9944a1f571252d29f57b21a7f75c23e16336e514a1877b16c52d",
+  "methods": {
+    "candidate_rrf": {
+      "hit1": 0.0,
+      "mrr10": 0.077891,
+      "recall10": 0.162698,
+      "ndcg10": 0.085878,
+      "recall20": 0.25,
+      "hit20": 0.380952,
+      "order_sha256": "a728d3eb1f14a0bb95c52572d177c262e186049ceb16b2eab59f807b166f54d7",
+      "vs_f1_rrf": {
+        "recall20": {
+          "wins": 3,
+          "ties": 17,
+          "losses": 1,
+          "delta": 0.051587
+        },
+        "ndcg10": {
+          "wins": 4,
+          "ties": 14,
+          "losses": 3,
+          "delta": -0.005082
+        },
+        "mrr10": {
+          "wins": 5,
+          "ties": 14,
+          "losses": 2,
+          "delta": 0.007143
+        },
+        "recall10": {
+          "wins": 3,
+          "ties": 15,
+          "losses": 3,
+          "delta": 0.0
+        }
+      }
+    },
+    "candidate_plus_head": {
+      "hit1": 0.095238,
+      "mrr10": 0.123998,
+      "recall10": 0.174603,
+      "ndcg10": 0.105945,
+      "recall20": 0.25,
+      "hit20": 0.380952,
+      "order_sha256": "408bcfc0fbababdb8b879c389008d23306596c279ba1028284d10318770fa795",
+      "vs_f1_rrf": {
+        "recall20": {
+          "wins": 3,
+          "ties": 17,
+          "losses": 1,
+          "delta": 0.051587
+        },
+        "ndcg10": {
+          "wins": 4,
+          "ties": 14,
+          "losses": 3,
+          "delta": 0.014985
+        },
+        "mrr10": {
+          "wins": 4,
+          "ties": 14,
+          "losses": 3,
+          "delta": 0.05325
+        },
+        "recall10": {
+          "wins": 2,
+          "ties": 17,
+          "losses": 2,
+          "delta": 0.011905
+        }
+      }
+    },
+    "bge_mean2": {
+      "hit1": 0.095238,
+      "mrr10": 0.130272,
+      "recall10": 0.166667,
+      "ndcg10": 0.120445,
+      "recall20": 0.25,
+      "hit20": 0.380952,
+      "order_sha256": "7ba2c4636f727fa87365d67993640ffe787e4db18d7042bccd85f56fb21404dd",
+      "vs_f1_rrf": {
+        "recall20": {
+          "wins": 3,
+          "ties": 17,
+          "losses": 1,
+          "delta": 0.051587
+        },
+        "ndcg10": {
+          "wins": 4,
+          "ties": 13,
+          "losses": 4,
+          "delta": 0.029486
+        },
+        "mrr10": {
+          "wins": 4,
+          "ties": 14,
+          "losses": 3,
+          "delta": 0.059524
+        },
+        "recall10": {
+          "wins": 3,
+          "ties": 15,
+          "losses": 3,
+          "delta": 0.003968
+        }
+      }
+    },
+    "candidate_plus_max": {
+      "hit1": 0.095238,
+      "mrr10": 0.119237,
+      "recall10": 0.162698,
+      "ndcg10": 0.100571,
+      "recall20": 0.25,
+      "hit20": 0.380952,
+      "order_sha256": "4ad05e6c6265d6b05608ad5cf7c6baef4884288783b649e343c5932e43f1bd1f",
+      "vs_f1_rrf": {
+        "recall20": {
+          "wins": 3,
+          "ties": 17,
+          "losses": 1,
+          "delta": 0.051587
+        },
+        "ndcg10": {
+          "wins": 4,
+          "ties": 14,
+          "losses": 3,
+          "delta": 0.009611
+        },
+        "mrr10": {
+          "wins": 4,
+          "ties": 14,
+          "losses": 3,
+          "delta": 0.048488
+        },
+        "recall10": {
+          "wins": 2,
+          "ties": 17,
+          "losses": 2,
+          "delta": 0.0
+        }
+      }
+    }
+  },
+  "audit": {
+    "long": 275,
+    "extra": 275,
+    "later_wins": 39,
+    "seconds": 229.8399
+  },
+  "limitations": "Chosen on the same development queries after the initial comparison. No independent confirmation."
+}

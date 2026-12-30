@@ -1,0 +1,38 @@
+{
+  "protocol": "CaseMatch F3A v1",
+  "partition": "development",
+  "split_sha256": "084412dc624c9944a1f571252d29f57b21a7f75c23e16336e514a1877b16c52d",
+  "baseline_sha256": "15372d6246c5875fc60505b890443d134946ea961bbc2648044308857ebb5def",
+  "f1_orders": {
+    "bm25": "c19ffafff42af81efc9f6836a7134ca8b457b5a7e794917107cd0d51172a2a4f",
+    "bge_on_bm25": "1740f873fe9277e53538a8311c6304add9401fd1f426515c25d94096c1fabe68",
+    "rrf_on_bm25": "1b17181e017fda8a2b82441300cd4fe1f9b198bcab3d696b756fdd18e0f4bb54"
+  },
+  "pool": 20,
+  "depth": 100,
+  "rrf_k": 60,
+  "expansion": "Only consistently present F2 findings. Add unique alias tokens once at 0.35 weight. Keep original terms at weight 1.",
+  "aliases": {
+    "dyspnea": "dyspnea dyspnoea shortness of breath breathlessness",
+    "syncope": "syncope fainting",
+    "vomiting": "vomiting emesis",
+    "diplopia": "diplopia double vision",
+    "dysphagia": "dysphagia difficulty swallowing",
+    "hearing loss": "hearing loss hearing impairment",
+    "abdominal distension": "abdominal distension abdominal swelling",
+    "gait disturbance": "gait disturbance difficulty walking",
+    "facial paralysis": "facial paralysis facial palsy",
+    "dry cough": "dry cough nonproductive cough",
+    "fever": "fever febrile",
+    "wheezing": "wheeze wheezing"
+  },
+  "alias_weight": 0.35,
+  "lexical_window_words": 180,
+  "lexical_overlap_words": 30,
+  "lsa": {"dimensions": 128, "min_df": 5, "sublinear_tf": true, "seed": 42, "iterations": 5},
+  "bge_window_tokens": 510,
+  "bge_overlap_tokens": 64,
+  "candidates": ["bm25", "expanded", "passage_max", "passage_mean2", "tfidf", "lsa", "lsa_passage_max", "lsa_passage_mean2", "rrf_bm25_lsa", "rrf_expanded_lsa", "rrf_passage_lsa", "interleave_bm25_lsa"],
+  "shortlist": ["bm25", "bge_on_bm25", "rrf_on_bm25", "bge_max", "bge_mean2", "rrf_max", "rrf_mean2"],
+  "selection": "Compare macro other-article recall at 20, then nDCG at 10. Require more hit queries, higher recall and no lower nDCG than F1 BM25 to advance a candidate. Require higher nDCG without lower MRR or recall at 10 than both F1 BM25 and F1 RRF to advance a reranker. New winners are research leads only. Depth 100 is diagnostic. No production or test use."
+}

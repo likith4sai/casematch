@@ -1,0 +1,1110 @@
+{
+  "scope": "Author-designed fictional development contrasts only. F5 untouched.",
+  "baseline_commit": "9104f3c",
+  "model": "BAAI/bge-small-en-v1.5 (pinned ONNX CPU, local)",
+  "timing_note": "Per-scenario observations from shared hosted CPU; not controlled latency estimates. No comparative latency claim.",
+  "baseline": {
+    "totals": {
+      "bm25": {
+        "eligible": 9,
+        "retrieved_eligible": 8,
+        "withheld_ineligible": 6,
+        "ineligible": 20,
+        "correct_abstentions": 2,
+        "unsupported_scenarios": 2,
+        "first_eligible": 6,
+        "answerable": 8,
+        "valid_links": 12,
+        "emitted_links": 12,
+        "available_links": 13,
+        "covered_links": 12,
+        "canonical": 7,
+        "citations": 7
+      },
+      "semantic": {
+        "eligible": 9,
+        "retrieved_eligible": 9,
+        "withheld_ineligible": 0,
+        "ineligible": 20,
+        "correct_abstentions": 2,
+        "unsupported_scenarios": 2,
+        "first_eligible": 4,
+        "answerable": 8,
+        "valid_links": 9,
+        "emitted_links": 13,
+        "available_links": 13,
+        "covered_links": 9,
+        "canonical": 8,
+        "citations": 8
+      },
+      "hybrid": {
+        "eligible": 9,
+        "retrieved_eligible": 9,
+        "withheld_ineligible": 0,
+        "ineligible": 20,
+        "correct_abstentions": 2,
+        "unsupported_scenarios": 2,
+        "first_eligible": 7,
+        "answerable": 8,
+        "valid_links": 13,
+        "emitted_links": 13,
+        "available_links": 13,
+        "covered_links": 13,
+        "canonical": 8,
+        "citations": 8
+      }
+    },
+    "details": [
+      {
+        "scenario": "documentation",
+        "method": "bm25",
+        "ranked": [
+          "clear",
+          "omitted",
+          "missing"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "clear",
+            "no nausea"
+          ],
+          [
+            "clear",
+            "no rash"
+          ]
+        ],
+        "elapsed_ms": 1.76
+      },
+      {
+        "scenario": "documentation",
+        "method": "semantic",
+        "ranked": [
+          "omitted",
+          "clear",
+          "missing"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "omitted",
+            "no nausea"
+          ],
+          [
+            "omitted",
+            "no rash"
+          ]
+        ],
+        "elapsed_ms": 21.76
+      },
+      {
+        "scenario": "documentation",
+        "method": "hybrid",
+        "ranked": [
+          "clear",
+          "omitted",
+          "missing"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "clear",
+            "no nausea"
+          ],
+          [
+            "clear",
+            "no rash"
+          ]
+        ],
+        "elapsed_ms": 21.11
+      },
+      {
+        "scenario": "posthistory",
+        "method": "bm25",
+        "ranked": [
+          "current",
+          "remote"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "current",
+            "fatigue"
+          ],
+          [
+            "current",
+            "palpitations"
+          ]
+        ],
+        "elapsed_ms": 1.11
+      },
+      {
+        "scenario": "posthistory",
+        "method": "semantic",
+        "ranked": [
+          "remote",
+          "current",
+          "unrelated"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "remote",
+            "fatigue"
+          ],
+          [
+            "remote",
+            "palpitations"
+          ]
+        ],
+        "elapsed_ms": 30.65
+      },
+      {
+        "scenario": "posthistory",
+        "method": "hybrid",
+        "ranked": [
+          "current",
+          "remote",
+          "unrelated"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "current",
+            "fatigue"
+          ],
+          [
+            "current",
+            "palpitations"
+          ]
+        ],
+        "elapsed_ms": 25.35
+      },
+      {
+        "scenario": "synonym",
+        "method": "bm25",
+        "ranked": [
+          "negated"
+        ],
+        "state": "abstained",
+        "links": [],
+        "elapsed_ms": 0.45
+      },
+      {
+        "scenario": "synonym",
+        "method": "semantic",
+        "ranked": [
+          "negated",
+          "alias",
+          "unrelated"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "alias",
+            "dysphagia"
+          ]
+        ],
+        "elapsed_ms": 17.13
+      },
+      {
+        "scenario": "synonym",
+        "method": "hybrid",
+        "ranked": [
+          "alias",
+          "negated",
+          "unrelated"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "alias",
+            "dysphagia"
+          ]
+        ],
+        "elapsed_ms": 26.08
+      },
+      {
+        "scenario": "family",
+        "method": "bm25",
+        "ranked": [
+          "current",
+          "other",
+          "unknown"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "current",
+            "headache"
+          ],
+          [
+            "current",
+            "tinnitus"
+          ]
+        ],
+        "elapsed_ms": 1.14
+      },
+      {
+        "scenario": "family",
+        "method": "semantic",
+        "ranked": [
+          "current",
+          "other",
+          "unknown"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "current",
+            "headache"
+          ],
+          [
+            "current",
+            "tinnitus"
+          ]
+        ],
+        "elapsed_ms": 22.83
+      },
+      {
+        "scenario": "family",
+        "method": "hybrid",
+        "ranked": [
+          "current",
+          "other",
+          "unknown"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "current",
+            "headache"
+          ],
+          [
+            "current",
+            "tinnitus"
+          ]
+        ],
+        "elapsed_ms": 17.79
+      },
+      {
+        "scenario": "side",
+        "method": "bm25",
+        "ranked": [
+          "right",
+          "left"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "right",
+            "arm weakness"
+          ]
+        ],
+        "elapsed_ms": 2.63
+      },
+      {
+        "scenario": "side",
+        "method": "semantic",
+        "ranked": [
+          "right",
+          "left",
+          "unrelated"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "right",
+            "arm weakness"
+          ]
+        ],
+        "elapsed_ms": 22.49
+      },
+      {
+        "scenario": "side",
+        "method": "hybrid",
+        "ranked": [
+          "right",
+          "left",
+          "unrelated"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "right",
+            "arm weakness"
+          ]
+        ],
+        "elapsed_ms": 24.98
+      },
+      {
+        "scenario": "mixedpolarity",
+        "method": "bm25",
+        "ranked": [
+          "clear",
+          "mixed"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "clear",
+            "chest tightness"
+          ],
+          [
+            "clear",
+            "wheezing"
+          ]
+        ],
+        "elapsed_ms": 1.2
+      },
+      {
+        "scenario": "mixedpolarity",
+        "method": "semantic",
+        "ranked": [
+          "clear",
+          "mixed",
+          "unrelated"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "clear",
+            "chest tightness"
+          ],
+          [
+            "clear",
+            "wheezing"
+          ]
+        ],
+        "elapsed_ms": 19.23
+      },
+      {
+        "scenario": "mixedpolarity",
+        "method": "hybrid",
+        "ranked": [
+          "clear",
+          "mixed",
+          "unrelated"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "clear",
+            "chest tightness"
+          ],
+          [
+            "clear",
+            "wheezing"
+          ]
+        ],
+        "elapsed_ms": 18.85
+      },
+      {
+        "scenario": "negation",
+        "method": "bm25",
+        "ranked": [
+          "positive",
+          "uncertain",
+          "explicit"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "explicit",
+            "no abdominal pain"
+          ]
+        ],
+        "elapsed_ms": 0.76
+      },
+      {
+        "scenario": "negation",
+        "method": "semantic",
+        "ranked": [
+          "uncertain",
+          "explicit",
+          "positive"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "explicit",
+            "no abdominal pain"
+          ]
+        ],
+        "elapsed_ms": 24.52
+      },
+      {
+        "scenario": "negation",
+        "method": "hybrid",
+        "ranked": [
+          "uncertain",
+          "explicit",
+          "positive"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "explicit",
+            "no abdominal pain"
+          ]
+        ],
+        "elapsed_ms": 24.41
+      },
+      {
+        "scenario": "partial",
+        "method": "bm25",
+        "ranked": [
+          "partial",
+          "full"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "full",
+            "dry cough"
+          ],
+          [
+            "full",
+            "dyspnea"
+          ]
+        ],
+        "elapsed_ms": 0.84
+      },
+      {
+        "scenario": "partial",
+        "method": "semantic",
+        "ranked": [
+          "full",
+          "partial",
+          "generic"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "full",
+            "dry cough"
+          ],
+          [
+            "full",
+            "dyspnea"
+          ]
+        ],
+        "elapsed_ms": 34.97
+      },
+      {
+        "scenario": "partial",
+        "method": "hybrid",
+        "ranked": [
+          "full",
+          "partial",
+          "generic"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "full",
+            "dry cough"
+          ],
+          [
+            "full",
+            "dyspnea"
+          ]
+        ],
+        "elapsed_ms": 57.81
+      },
+      {
+        "scenario": "unsupported",
+        "method": "bm25",
+        "ranked": [
+          "opposite",
+          "missing",
+          "other"
+        ],
+        "state": "abstained",
+        "links": [],
+        "elapsed_ms": 1.35
+      },
+      {
+        "scenario": "unsupported",
+        "method": "semantic",
+        "ranked": [
+          "missing",
+          "opposite",
+          "other"
+        ],
+        "state": "abstained",
+        "links": [],
+        "elapsed_ms": 25.28
+      },
+      {
+        "scenario": "unsupported",
+        "method": "hybrid",
+        "ranked": [
+          "missing",
+          "opposite",
+          "other"
+        ],
+        "state": "abstained",
+        "links": [],
+        "elapsed_ms": 16.5
+      },
+      {
+        "scenario": "limitedvocab",
+        "method": "bm25",
+        "ranked": [
+          "literal"
+        ],
+        "state": "abstained",
+        "links": [],
+        "elapsed_ms": 0.74
+      },
+      {
+        "scenario": "limitedvocab",
+        "method": "semantic",
+        "ranked": [
+          "literal",
+          "unrelated"
+        ],
+        "state": "abstained",
+        "links": [],
+        "elapsed_ms": 55.84
+      },
+      {
+        "scenario": "limitedvocab",
+        "method": "hybrid",
+        "ranked": [
+          "literal",
+          "unrelated"
+        ],
+        "state": "abstained",
+        "links": [],
+        "elapsed_ms": 24.8
+      }
+    ]
+  },
+  "candidate": {
+    "totals": {
+      "bm25": {
+        "eligible": 9,
+        "retrieved_eligible": 9,
+        "withheld_ineligible": 20,
+        "ineligible": 20,
+        "correct_abstentions": 2,
+        "unsupported_scenarios": 2,
+        "first_eligible": 8,
+        "answerable": 8,
+        "valid_links": 13,
+        "emitted_links": 13,
+        "available_links": 13,
+        "covered_links": 13,
+        "canonical": 8,
+        "citations": 8
+      },
+      "semantic": {
+        "eligible": 9,
+        "retrieved_eligible": 9,
+        "withheld_ineligible": 20,
+        "ineligible": 20,
+        "correct_abstentions": 2,
+        "unsupported_scenarios": 2,
+        "first_eligible": 8,
+        "answerable": 8,
+        "valid_links": 13,
+        "emitted_links": 13,
+        "available_links": 13,
+        "covered_links": 13,
+        "canonical": 8,
+        "citations": 8
+      },
+      "hybrid": {
+        "eligible": 9,
+        "retrieved_eligible": 9,
+        "withheld_ineligible": 20,
+        "ineligible": 20,
+        "correct_abstentions": 2,
+        "unsupported_scenarios": 2,
+        "first_eligible": 8,
+        "answerable": 8,
+        "valid_links": 13,
+        "emitted_links": 13,
+        "available_links": 13,
+        "covered_links": 13,
+        "canonical": 8,
+        "citations": 8
+      }
+    },
+    "details": [
+      {
+        "scenario": "documentation",
+        "method": "bm25",
+        "ranked": [
+          "clear"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "clear",
+            "no nausea"
+          ],
+          [
+            "clear",
+            "no rash"
+          ]
+        ],
+        "elapsed_ms": 4.09
+      },
+      {
+        "scenario": "documentation",
+        "method": "semantic",
+        "ranked": [
+          "clear"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "clear",
+            "no nausea"
+          ],
+          [
+            "clear",
+            "no rash"
+          ]
+        ],
+        "elapsed_ms": 29.44
+      },
+      {
+        "scenario": "documentation",
+        "method": "hybrid",
+        "ranked": [
+          "clear"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "clear",
+            "no nausea"
+          ],
+          [
+            "clear",
+            "no rash"
+          ]
+        ],
+        "elapsed_ms": 28.06
+      },
+      {
+        "scenario": "posthistory",
+        "method": "bm25",
+        "ranked": [
+          "current"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "current",
+            "fatigue"
+          ],
+          [
+            "current",
+            "palpitations"
+          ]
+        ],
+        "elapsed_ms": 4.12
+      },
+      {
+        "scenario": "posthistory",
+        "method": "semantic",
+        "ranked": [
+          "current"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "current",
+            "fatigue"
+          ],
+          [
+            "current",
+            "palpitations"
+          ]
+        ],
+        "elapsed_ms": 27.17
+      },
+      {
+        "scenario": "posthistory",
+        "method": "hybrid",
+        "ranked": [
+          "current"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "current",
+            "fatigue"
+          ],
+          [
+            "current",
+            "palpitations"
+          ]
+        ],
+        "elapsed_ms": 28.85
+      },
+      {
+        "scenario": "synonym",
+        "method": "bm25",
+        "ranked": [
+          "alias"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "alias",
+            "dysphagia"
+          ]
+        ],
+        "elapsed_ms": 1.66
+      },
+      {
+        "scenario": "synonym",
+        "method": "semantic",
+        "ranked": [
+          "alias"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "alias",
+            "dysphagia"
+          ]
+        ],
+        "elapsed_ms": 53.75
+      },
+      {
+        "scenario": "synonym",
+        "method": "hybrid",
+        "ranked": [
+          "alias"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "alias",
+            "dysphagia"
+          ]
+        ],
+        "elapsed_ms": 31.15
+      },
+      {
+        "scenario": "family",
+        "method": "bm25",
+        "ranked": [
+          "current"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "current",
+            "headache"
+          ],
+          [
+            "current",
+            "tinnitus"
+          ]
+        ],
+        "elapsed_ms": 3.54
+      },
+      {
+        "scenario": "family",
+        "method": "semantic",
+        "ranked": [
+          "current"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "current",
+            "headache"
+          ],
+          [
+            "current",
+            "tinnitus"
+          ]
+        ],
+        "elapsed_ms": 27.81
+      },
+      {
+        "scenario": "family",
+        "method": "hybrid",
+        "ranked": [
+          "current"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "current",
+            "headache"
+          ],
+          [
+            "current",
+            "tinnitus"
+          ]
+        ],
+        "elapsed_ms": 24.74
+      },
+      {
+        "scenario": "side",
+        "method": "bm25",
+        "ranked": [
+          "right"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "right",
+            "arm weakness"
+          ]
+        ],
+        "elapsed_ms": 1.92
+      },
+      {
+        "scenario": "side",
+        "method": "semantic",
+        "ranked": [
+          "right"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "right",
+            "arm weakness"
+          ]
+        ],
+        "elapsed_ms": 25.35
+      },
+      {
+        "scenario": "side",
+        "method": "hybrid",
+        "ranked": [
+          "right"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "right",
+            "arm weakness"
+          ]
+        ],
+        "elapsed_ms": 28.56
+      },
+      {
+        "scenario": "mixedpolarity",
+        "method": "bm25",
+        "ranked": [
+          "clear"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "clear",
+            "chest tightness"
+          ],
+          [
+            "clear",
+            "wheezing"
+          ]
+        ],
+        "elapsed_ms": 2.91
+      },
+      {
+        "scenario": "mixedpolarity",
+        "method": "semantic",
+        "ranked": [
+          "clear"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "clear",
+            "chest tightness"
+          ],
+          [
+            "clear",
+            "wheezing"
+          ]
+        ],
+        "elapsed_ms": 35.32
+      },
+      {
+        "scenario": "mixedpolarity",
+        "method": "hybrid",
+        "ranked": [
+          "clear"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "clear",
+            "chest tightness"
+          ],
+          [
+            "clear",
+            "wheezing"
+          ]
+        ],
+        "elapsed_ms": 32.08
+      },
+      {
+        "scenario": "negation",
+        "method": "bm25",
+        "ranked": [
+          "explicit"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "explicit",
+            "no abdominal pain"
+          ]
+        ],
+        "elapsed_ms": 2.84
+      },
+      {
+        "scenario": "negation",
+        "method": "semantic",
+        "ranked": [
+          "explicit"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "explicit",
+            "no abdominal pain"
+          ]
+        ],
+        "elapsed_ms": 114.31
+      },
+      {
+        "scenario": "negation",
+        "method": "hybrid",
+        "ranked": [
+          "explicit"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "explicit",
+            "no abdominal pain"
+          ]
+        ],
+        "elapsed_ms": 24.35
+      },
+      {
+        "scenario": "partial",
+        "method": "bm25",
+        "ranked": [
+          "full",
+          "partial"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "full",
+            "dry cough"
+          ],
+          [
+            "full",
+            "dyspnea"
+          ]
+        ],
+        "elapsed_ms": 2.24
+      },
+      {
+        "scenario": "partial",
+        "method": "semantic",
+        "ranked": [
+          "full",
+          "partial"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "full",
+            "dry cough"
+          ],
+          [
+            "full",
+            "dyspnea"
+          ]
+        ],
+        "elapsed_ms": 31.04
+      },
+      {
+        "scenario": "partial",
+        "method": "hybrid",
+        "ranked": [
+          "full",
+          "partial"
+        ],
+        "state": "grounded",
+        "links": [
+          [
+            "full",
+            "dry cough"
+          ],
+          [
+            "full",
+            "dyspnea"
+          ]
+        ],
+        "elapsed_ms": 31.29
+      },
+      {
+        "scenario": "unsupported",
+        "method": "bm25",
+        "ranked": [],
+        "state": "abstained",
+        "links": [],
+        "elapsed_ms": 1.77
+      },
+      {
+        "scenario": "unsupported",
+        "method": "semantic",
+        "ranked": [],
+        "state": "abstained",
+        "links": [],
+        "elapsed_ms": 22.22
+      },
+      {
+        "scenario": "unsupported",
+        "method": "hybrid",
+        "ranked": [],
+        "state": "abstained",
+        "links": [],
+        "elapsed_ms": 26.56
+      },
+      {
+        "scenario": "limitedvocab",
+        "method": "bm25",
+        "ranked": [],
+        "state": "abstained",
+        "links": [],
+        "elapsed_ms": 0.9
+      },
+      {
+        "scenario": "limitedvocab",
+        "method": "semantic",
+        "ranked": [],
+        "state": "abstained",
+        "links": [],
+        "elapsed_ms": 23.32
+      },
+      {
+        "scenario": "limitedvocab",
+        "method": "hybrid",
+        "ranked": [],
+        "state": "abstained",
+        "links": [],
+        "elapsed_ms": 27.92
+      }
+    ]
+  }
+}

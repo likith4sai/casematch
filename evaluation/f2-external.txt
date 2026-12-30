@@ -1,0 +1,4 @@
+# Adapted medical targets from negspacy tests/test_scispacy_dep.py build_med_docs at d5f322450b60f07ec9d93dbcb01f4ab6113740b3. MIT, see THIRD_PARTY_NOTICES.md.
+Patient denies [cardiovascular disease||yes] but has [headaches||no]. No history of smoking. [Alcoholism||yes] unlikely. [Smoking||no] not ruled out.
+No history of [headaches||yes], [prbc||yes], [smoking||yes], [acid reflux||yes], or [GERD||yes].
+[Alcoholism||yes] was not the cause of [liver disease||no].

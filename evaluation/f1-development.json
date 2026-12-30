@@ -1,0 +1,69 @@
+{
+  "protocol": "CaseMatch F1 v1",
+  "partition": "development",
+  "split_sha256": "084412dc624c9944a1f571252d29f57b21a7f75c23e16336e514a1877b16c52d",
+  "model_spec_sha256": "73c1c3335da9fec12339c114c7406ee8009f180f598faf90af51d7a956cea886",
+  "retrieval_sha256": "86c39a07255657e1b14cddc8d69d25b97a56b6c8f5f598d63acf7ec89a316c97",
+  "semantic_sha256": "4fa0ab1bd0fe4acb3fd27ce8450bc6347e38903741bab85b2b358f9cef114631",
+  "all_labels_bm25": {
+    "n": 24,
+    "hit1": 0.25,
+    "mrr10": 0.322917,
+    "recall10": 0.295139,
+    "ndcg10": 0.257997
+  },
+  "paired_unfiltered_bm25": {
+    "n": 21,
+    "hit1": 0.142857,
+    "mrr10": 0.22619,
+    "recall10": 0.194444,
+    "ndcg10": 0.159
+  },
+  "other_article": {
+    "n": 21,
+    "pool": 20,
+    "queries_with_pool_hit": 7,
+    "macro_pool_recall": 0.198413,
+    "methods": {
+      "bm25": {
+        "hit1": 0.0,
+        "mrr10": 0.083333,
+        "recall10": 0.134921,
+        "ndcg10": 0.085292
+      },
+      "bge_on_bm25": {
+        "hit1": 0.0,
+        "mrr10": 0.049603,
+        "recall10": 0.099206,
+        "ndcg10": 0.052145
+      },
+      "rrf_on_bm25": {
+        "hit1": 0.0,
+        "mrr10": 0.070748,
+        "recall10": 0.162698,
+        "ndcg10": 0.09096
+      }
+    }
+  },
+  "ideal_order_within_pool": {
+    "hit1": 0.333333,
+    "mrr10": 0.333333,
+    "recall10": 0.198413,
+    "ndcg10": 0.22986
+  },
+  "ndcg10_vs_bm25": {
+    "bge_on_bm25": {
+      "wins": 2,
+      "ties": 16,
+      "losses": 3,
+      "mean_delta": -0.033148
+    },
+    "rrf_on_bm25": {
+      "wins": 3,
+      "ties": 17,
+      "losses": 1,
+      "mean_delta": 0.005667
+    }
+  },
+  "limitations": "Development only. Binary known positives. BGE and RRF only rerank BM25 top 20. Ideal order uses labels for analysis only."
+}

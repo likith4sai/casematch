@@ -1,0 +1,20 @@
+{
+  "version": "CaseMatch F5 new fictional context and citation challenge v1",
+  "application_commit": "675fbef",
+  "protocol": "18 new synthetic case groups, 3 reports each. Explicitly mark gold wording relations, polarity warnings, eligible source passage/feature pairs before running. Evaluate original and reviewed hybrid over identical small pools and actual F4 rules/Qwen on the reviewed pool. Grade every expected relation including missed concepts. Unknown is not absence. A Qwen failure is unavailable, not a correct abstention. Report all failures; no test tuning.",
+  "source_sha256": {
+    "evaluation/f5-context.json": "41bd44d544a17db864decd32810957aab7936b3304ef02aea7fb843b00bfca8c",
+    "scripts/evaluate_f5_context.py": "bf507cd272bb8108ef1adb8dfbf9dd63d0d956bb854c55ce024523a9f6a8457a",
+    "scripts/f5_protocol.py": "91f0dd95ea500dbbb9b3119e6cddfaf26feac7b58f94e023ea3600d6845f11c6",
+    "apps/api/alignment.py": "92ba64874d600790f48b15e084f4ef98b22121c8cbd83a0ceab7a4be3e21d0e6",
+    "apps/api/context.py": "a0d67f51f61f5d7203109c298249a803b39d514122223ae939eaee1889e99ea5",
+    "apps/api/features.py": "cb7db559157c6f5c434b26776cc4eab4d0dc12bf7599eda2c0a7390c819ac0ef",
+    "apps/api/offline_review.py": "392648a946f557392a2bbe097493a645e23b2e7c234154cde01b44e0cfafc7c7",
+    "apps/api/retrieval.py": "86c39a07255657e1b14cddc8d69d25b97a56b6c8f5f598d63acf7ec89a316c97",
+    "apps/api/semantic.py": "4fa0ab1bd0fe4acb3fd27ce8450bc6347e38903741bab85b2b358f9cef114631",
+    "apps/api/rag.py": "a51838d33b9c25e3410f81910381b8e6e0ea02a05e71776273124bc36d9fab15",
+    "apps/api/local_llm.py": "2b1ee7cff5ad985b36150f584756d31dbdb9ec9c1edfedca4b4f23962d9d919b",
+    "apps/api/model_spec.json": "73c1c3335da9fec12339c114c7406ee8009f180f598faf90af51d7a956cea886",
+    "apps/api/rag_model_spec.json": "b3f74d7c046d40852843c2865c4b03f55f5e7ac7a1dad57993f837be215b53d4"
+  }
+}

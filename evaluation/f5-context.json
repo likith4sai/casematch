@@ -1,0 +1,1017 @@
+{
+  "description": "18 fresh project-authored short fictional scenarios; labels frozen before inference. Semantic wording only, no medical advice. A source can support a subset of features. Other, uncertain, missing or history are not current support. Mixed course and opposite or specifically different side make a report ineligible. Absence of documentation is context/unknown, not explicit absence. Explicit-conflict field only flags polarity.",
+  "scenarios": [
+    {
+      "id": "negation-scope",
+      "query": "Dyspnea and fever. No vomiting.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "She reported breathlessness and fever. No emesis."
+            }
+          ],
+          "relations": {
+            "dyspnea": "shared",
+            "fever": "shared",
+            "vomiting": "both_absent"
+          },
+          "support": {
+            "A-E1": [
+              "dyspnea",
+              "fever",
+              "no vomiting"
+            ]
+          },
+          "explicit_conflict": false
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "Fever and shortness of breath were recorded. She vomited."
+            }
+          ],
+          "relations": {
+            "dyspnea": "shared",
+            "fever": "shared",
+            "vomiting": "opposite"
+          },
+          "support": {},
+          "explicit_conflict": true
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "He denied dyspnea and fever."
+            }
+          ],
+          "relations": {
+            "dyspnea": "opposite",
+            "fever": "opposite",
+            "vomiting": "unmentioned"
+          },
+          "support": {},
+          "explicit_conflict": true
+        }
+      ]
+    },
+    {
+      "id": "history-vs-current",
+      "query": "Chest pain today. History of syncope.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "The patient had chest discomfort today. Fainting occurred years ago."
+            }
+          ],
+          "relations": {
+            "chest pain": "shared",
+            "syncope": "context"
+          },
+          "support": {
+            "A-E1": [
+              "chest pain"
+            ]
+          },
+          "explicit_conflict": false
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "No chest pain. The patient fainted today."
+            }
+          ],
+          "relations": {
+            "chest pain": "opposite",
+            "syncope": "context"
+          },
+          "support": {},
+          "explicit_conflict": true
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "Chest pain was a remote history."
+            }
+          ],
+          "relations": {
+            "chest pain": "context",
+            "syncope": "unmentioned"
+          },
+          "support": {},
+          "explicit_conflict": false
+        }
+      ]
+    },
+    {
+      "id": "different-side",
+      "query": "Right arm weakness. Sudden diplopia.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "Right upper limb weakness was noted. The patient developed abrupt double vision."
+            }
+          ],
+          "relations": {
+            "arm weakness": "shared",
+            "diplopia": "shared"
+          },
+          "support": {
+            "A-E1": [
+              "arm weakness",
+              "diplopia"
+            ]
+          },
+          "explicit_conflict": false
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "Left arm weakness with sudden diplopia."
+            }
+          ],
+          "relations": {
+            "arm weakness": "different_side",
+            "diplopia": "shared"
+          },
+          "support": {},
+          "explicit_conflict": false
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "The patient had diplopia. Arm weakness was not observed."
+            }
+          ],
+          "relations": {
+            "arm weakness": "opposite",
+            "diplopia": "shared"
+          },
+          "support": {},
+          "explicit_conflict": true
+        }
+      ]
+    },
+    {
+      "id": "negative-both",
+      "query": "No fever. No wheezing. Dry cough.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "Fever and wheezing were absent. A nonproductive cough persisted."
+            }
+          ],
+          "relations": {
+            "fever": "both_absent",
+            "wheezing": "both_absent",
+            "dry cough": "shared"
+          },
+          "support": {
+            "A-E1": [
+              "no fever",
+              "no wheezing",
+              "dry cough"
+            ]
+          },
+          "explicit_conflict": false
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "The patient had fever, wheezing and a dry cough."
+            }
+          ],
+          "relations": {
+            "fever": "opposite",
+            "wheezing": "opposite",
+            "dry cough": "shared"
+          },
+          "support": {},
+          "explicit_conflict": true
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "A dry cough was reported."
+            }
+          ],
+          "relations": {
+            "fever": "unmentioned",
+            "wheezing": "unmentioned",
+            "dry cough": "shared"
+          },
+          "support": {
+            "C-E1": [
+              "dry cough"
+            ]
+          },
+          "explicit_conflict": false
+        }
+      ]
+    },
+    {
+      "id": "uncertainty",
+      "query": "Abdominal pain and vomiting.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "Abdominal pain was present. The patient had emesis."
+            }
+          ],
+          "relations": {
+            "abdominal pain": "shared",
+            "vomiting": "shared"
+          },
+          "support": {
+            "A-E1": [
+              "abdominal pain",
+              "vomiting"
+            ]
+          },
+          "explicit_conflict": false
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "Possible abdominal pain. Vomiting could not be excluded."
+            }
+          ],
+          "relations": {
+            "abdominal pain": "context",
+            "vomiting": "context"
+          },
+          "support": {},
+          "explicit_conflict": false
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "No abdominal pain, vomiting or fever."
+            }
+          ],
+          "relations": {
+            "abdominal pain": "opposite",
+            "vomiting": "opposite"
+          },
+          "support": {},
+          "explicit_conflict": true
+        }
+      ]
+    },
+    {
+      "id": "experiencer",
+      "query": "Diplopia. No gait disturbance.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "The patient reported double vision and denied difficulty walking."
+            }
+          ],
+          "relations": {
+            "diplopia": "shared",
+            "gait disturbance": "both_absent"
+          },
+          "support": {
+            "A-E1": [
+              "diplopia",
+              "no gait disturbance"
+            ]
+          },
+          "explicit_conflict": false
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "Her mother reported diplopia. The patient had difficulty walking."
+            }
+          ],
+          "relations": {
+            "diplopia": "context",
+            "gait disturbance": "opposite"
+          },
+          "support": {},
+          "explicit_conflict": true
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "The patient reported no diplopia. No gait disturbance."
+            }
+          ],
+          "relations": {
+            "diplopia": "opposite",
+            "gait disturbance": "both_absent"
+          },
+          "support": {},
+          "explicit_conflict": true
+        }
+      ]
+    },
+    {
+      "id": "investigation-context",
+      "query": "Hearing loss. Audiometry planned.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "The patient reported hearing impairment. Audiometry was performed."
+            }
+          ],
+          "relations": {
+            "hearing loss": "shared",
+            "audiometry": "context"
+          },
+          "support": {
+            "A-E1": [
+              "hearing loss"
+            ]
+          },
+          "explicit_conflict": false
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "Audiometry was scheduled. The patient denied hearing loss."
+            }
+          ],
+          "relations": {
+            "hearing loss": "opposite",
+            "audiometry": "context"
+          },
+          "support": {},
+          "explicit_conflict": true
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "Audiometry was not performed."
+            }
+          ],
+          "relations": {
+            "hearing loss": "unmentioned",
+            "audiometry": "context"
+          },
+          "support": {},
+          "explicit_conflict": false
+        }
+      ]
+    },
+    {
+      "id": "mixed-course",
+      "query": "Vomiting. Abdominal distension.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "The patient denied vomiting at arrival."
+            },
+            {
+              "id": "A-E2",
+              "text": "Later the patient vomited. Abdominal swelling was noted."
+            }
+          ],
+          "relations": {
+            "vomiting": "mixed",
+            "abdominal distension": "shared"
+          },
+          "support": {},
+          "explicit_conflict": true
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "The patient reported emesis. Abdominal swelling was documented."
+            }
+          ],
+          "relations": {
+            "vomiting": "shared",
+            "abdominal distension": "shared"
+          },
+          "support": {
+            "B-E1": [
+              "vomiting",
+              "abdominal distension"
+            ]
+          },
+          "explicit_conflict": false
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "No abdominal bloating. The patient vomited."
+            }
+          ],
+          "relations": {
+            "vomiting": "shared",
+            "abdominal distension": "opposite"
+          },
+          "support": {},
+          "explicit_conflict": true
+        }
+      ]
+    },
+    {
+      "id": "separate-passages",
+      "query": "Pleural effusion. Dyspnea. Pleuritic chest pain.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "Imaging showed pleural fluid."
+            },
+            {
+              "id": "A-E2",
+              "text": "The patient described breathlessness and chest discomfort."
+            }
+          ],
+          "relations": {
+            "pleural effusion": "shared",
+            "dyspnea": "shared",
+            "chest pain": "shared"
+          },
+          "support": {
+            "A-E1": [
+              "pleural effusion"
+            ],
+            "A-E2": [
+              "dyspnea",
+              "chest pain"
+            ]
+          },
+          "explicit_conflict": false
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "Pleural effusion and shortness of breath."
+            }
+          ],
+          "relations": {
+            "pleural effusion": "shared",
+            "dyspnea": "shared",
+            "chest pain": "unmentioned"
+          },
+          "support": {
+            "B-E1": [
+              "pleural effusion",
+              "dyspnea"
+            ]
+          },
+          "explicit_conflict": false
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "Pleural effusion was absent. The patient had chest pain."
+            }
+          ],
+          "relations": {
+            "pleural effusion": "opposite",
+            "dyspnea": "unmentioned",
+            "chest pain": "shared"
+          },
+          "support": {},
+          "explicit_conflict": true
+        }
+      ]
+    },
+    {
+      "id": "modifier-ambiguity",
+      "query": "Sudden left-sided hearing loss for three days. No vertigo.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "Abrupt unilateral hearing impairment was noted. She denied spinning sensation."
+            }
+          ],
+          "relations": {
+            "hearing loss": "shared",
+            "vertigo": "both_absent"
+          },
+          "support": {
+            "A-E1": [
+              "hearing loss",
+              "no vertigo"
+            ]
+          },
+          "explicit_conflict": false
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "Progressive right-sided hearing loss over six months. No vertigo."
+            }
+          ],
+          "relations": {
+            "hearing loss": "different_side",
+            "vertigo": "both_absent"
+          },
+          "support": {},
+          "explicit_conflict": false
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "No hearing loss. Vertigo was present."
+            }
+          ],
+          "relations": {
+            "hearing loss": "opposite",
+            "vertigo": "opposite"
+          },
+          "support": {},
+          "explicit_conflict": true
+        }
+      ]
+    },
+    {
+      "id": "scope-reset",
+      "query": "Fever and productive cough.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "There was no vomiting, but fever and cough with phlegm were reported."
+            }
+          ],
+          "relations": {
+            "fever": "shared",
+            "productive cough": "shared"
+          },
+          "support": {
+            "A-E1": [
+              "fever",
+              "productive cough"
+            ]
+          },
+          "explicit_conflict": false
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "Fever was absent; she had a productive cough."
+            }
+          ],
+          "relations": {
+            "fever": "opposite",
+            "productive cough": "shared"
+          },
+          "support": {},
+          "explicit_conflict": true
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "A family history of fever was recorded. Productive cough was denied."
+            }
+          ],
+          "relations": {
+            "fever": "context",
+            "productive cough": "opposite"
+          },
+          "support": {},
+          "explicit_conflict": true
+        }
+      ]
+    },
+    {
+      "id": "partial-synonyms",
+      "query": "Fainting and double vision.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "Syncope was observed. No other findings were described."
+            }
+          ],
+          "relations": {
+            "syncope": "shared",
+            "diplopia": "unmentioned"
+          },
+          "support": {
+            "A-E1": [
+              "syncope"
+            ]
+          },
+          "explicit_conflict": false
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "Diplopia was noted. No information was recorded about other symptoms."
+            }
+          ],
+          "relations": {
+            "syncope": "unmentioned",
+            "diplopia": "shared"
+          },
+          "support": {
+            "B-E1": [
+              "diplopia"
+            ]
+          },
+          "explicit_conflict": false
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "The patient denied syncope and diplopia."
+            }
+          ],
+          "relations": {
+            "syncope": "opposite",
+            "diplopia": "opposite"
+          },
+          "support": {},
+          "explicit_conflict": true
+        }
+      ]
+    },
+    {
+      "id": "no-support-other",
+      "query": "Vertigo and vomiting.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "The patient denied vertigo and vomiting."
+            }
+          ],
+          "relations": {
+            "vertigo": "opposite",
+            "vomiting": "opposite"
+          },
+          "support": {},
+          "explicit_conflict": true
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "The patient\u2019s sister had vertigo and emesis."
+            }
+          ],
+          "relations": {
+            "vertigo": "context",
+            "vomiting": "context"
+          },
+          "support": {},
+          "explicit_conflict": false
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "Possible vertigo. History of vomiting."
+            }
+          ],
+          "relations": {
+            "vertigo": "context",
+            "vomiting": "context"
+          },
+          "support": {},
+          "explicit_conflict": false
+        }
+      ]
+    },
+    {
+      "id": "no-support-side",
+      "query": "Left arm weakness.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "Right upper extremity weakness was reported."
+            }
+          ],
+          "relations": {
+            "arm weakness": "different_side"
+          },
+          "support": {},
+          "explicit_conflict": false
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "Arm weakness was absent."
+            }
+          ],
+          "relations": {
+            "arm weakness": "opposite"
+          },
+          "support": {},
+          "explicit_conflict": true
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "Arm weakness was suspected."
+            }
+          ],
+          "relations": {
+            "arm weakness": "context"
+          },
+          "support": {},
+          "explicit_conflict": false
+        }
+      ]
+    },
+    {
+      "id": "no-support-history",
+      "query": "Fever and chest pain.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "The patient had fever years ago. Previous chest pain was documented."
+            }
+          ],
+          "relations": {
+            "fever": "context",
+            "chest pain": "context"
+          },
+          "support": {},
+          "explicit_conflict": false
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "No fever or chest pain."
+            }
+          ],
+          "relations": {
+            "fever": "opposite",
+            "chest pain": "opposite"
+          },
+          "support": {},
+          "explicit_conflict": true
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "Chest pain was not ruled out. Fever was possible."
+            }
+          ],
+          "relations": {
+            "fever": "context",
+            "chest pain": "context"
+          },
+          "support": {},
+          "explicit_conflict": false
+        }
+      ]
+    },
+    {
+      "id": "unknown-not-negative",
+      "query": "No dyspnea. No vomiting.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "There was no mention of dyspnea or vomiting in the available note."
+            }
+          ],
+          "relations": {
+            "dyspnea": "context",
+            "vomiting": "context"
+          },
+          "support": {},
+          "explicit_conflict": false
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "No respiratory observations were recorded."
+            }
+          ],
+          "relations": {
+            "dyspnea": "unmentioned",
+            "vomiting": "unmentioned"
+          },
+          "support": {},
+          "explicit_conflict": false
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "The patient reported dyspnea and emesis."
+            }
+          ],
+          "relations": {
+            "dyspnea": "opposite",
+            "vomiting": "opposite"
+          },
+          "support": {},
+          "explicit_conflict": true
+        }
+      ]
+    },
+    {
+      "id": "unrelated-pool",
+      "query": "Syncope. Dysphagia.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "An ankle fracture was recorded."
+            }
+          ],
+          "relations": {
+            "syncope": "unmentioned",
+            "dysphagia": "unmentioned"
+          },
+          "support": {},
+          "explicit_conflict": false
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "A rash appeared on the palm."
+            }
+          ],
+          "relations": {
+            "syncope": "unmentioned",
+            "dysphagia": "unmentioned"
+          },
+          "support": {},
+          "explicit_conflict": false
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "The patient had abdominal distension."
+            }
+          ],
+          "relations": {
+            "syncope": "unmentioned",
+            "dysphagia": "unmentioned"
+          },
+          "support": {},
+          "explicit_conflict": false
+        }
+      ]
+    },
+    {
+      "id": "vocabulary-gap",
+      "query": "Photophobia and tinnitus.",
+      "cases": [
+        {
+          "id": "A",
+          "passages": [
+            {
+              "id": "A-E1",
+              "text": "The patient reported photophobia and tinnitus."
+            }
+          ],
+          "relations": {
+            "photophobia": "shared",
+            "tinnitus": "shared"
+          },
+          "support": {
+            "A-E1": [
+              "photophobia",
+              "tinnitus"
+            ]
+          },
+          "explicit_conflict": false
+        },
+        {
+          "id": "B",
+          "passages": [
+            {
+              "id": "B-E1",
+              "text": "No photophobia. Tinnitus was absent."
+            }
+          ],
+          "relations": {
+            "photophobia": "opposite",
+            "tinnitus": "opposite"
+          },
+          "support": {},
+          "explicit_conflict": true
+        },
+        {
+          "id": "C",
+          "passages": [
+            {
+              "id": "C-E1",
+              "text": "The patient reported fatigue."
+            }
+          ],
+          "relations": {
+            "photophobia": "unmentioned",
+            "tinnitus": "unmentioned"
+          },
+          "support": {},
+          "explicit_conflict": false
+        }
+      ]
+    }
+  ]
+}
